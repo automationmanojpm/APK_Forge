@@ -1,5 +1,9 @@
 # APK Forge changelist
 
+## 1.5.1 — 2026-09-23
+- Ten fixed built-in slots: **Signature 1** … **Signature 10** (was five)
+- Added QA keystores `signature-6.jks` … `signature-10.jks` under `app/signing/`
+
 ## 1.5.0 — 2026-09-01
 - Named signing profiles stored in `signing.profiles.json` (gitignored on server)
 - Five fixed built-in slots: **Signature 1** … **Signature 5** (no add/delete)

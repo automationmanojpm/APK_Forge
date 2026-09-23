@@ -27,8 +27,8 @@ export type SigningProfilesFile = {
   profiles: SigningProfile[];
 };
 
-/** Fixed signature slots shown in the UI dropdown (Signature 1 … Signature 5). */
-export const BUILTIN_SIGNATURE_COUNT = 5;
+/** Fixed signature slots shown in the UI dropdown (Signature 1 … Signature 10). */
+export const BUILTIN_SIGNATURE_COUNT = 10;
 
 const PROFILE_ID_RE = /^[a-z0-9_-]{1,32}$/;
 
@@ -121,6 +121,31 @@ const BUILTIN_QA_KEYSTORES: Array<{
     file: "app/signing/signature-5.jks",
     alias: "signature5",
     password: "signature5",
+  },
+  {
+    file: "app/signing/signature-6.jks",
+    alias: "signature6",
+    password: "signature6",
+  },
+  {
+    file: "app/signing/signature-7.jks",
+    alias: "signature7",
+    password: "signature7",
+  },
+  {
+    file: "app/signing/signature-8.jks",
+    alias: "signature8",
+    password: "signature8",
+  },
+  {
+    file: "app/signing/signature-9.jks",
+    alias: "signature9",
+    password: "signature9",
+  },
+  {
+    file: "app/signing/signature-10.jks",
+    alias: "signature10",
+    password: "signature10",
   },
 ];
 

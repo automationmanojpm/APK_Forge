@@ -1,0 +1,32 @@
+# APK Forge — systemd service unit template
+#
+# The oracle-setup.sh script installs a configured version of this file
+# automatically to /etc/systemd/system/apk-forge.service.
+#
+# To install manually (replace <...> placeholders):
+#   sudo cp apk-forge.service /etc/systemd/system/apk-forge.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now apk-forge
+#
+# View logs:    journalctl -u apk-forge -f
+# Restart:      sudo systemctl restart apk-forge
+
+[Unit]
+Description=APK Forge Server
+After=network.target
+
+[Service]
+Type=simple
+# Replace with the user that owns the repo checkout
+User=ubuntu
+WorkingDirectory=/home/ubuntu/testApp/apk-forge/server
+ExecStart=/usr/bin/npm run start
+Restart=on-failure
+RestartSec=5
+Environment="NODE_ENV=production"
+# Path to Android SDK installed by oracle-setup.sh (or your custom path)
+Environment="ANDROID_HOME=/opt/android-sdk"
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools"
+
+[Install]
+WantedBy=multi-user.target

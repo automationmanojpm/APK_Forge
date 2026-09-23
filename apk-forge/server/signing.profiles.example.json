@@ -45,6 +45,51 @@
       "RELEASE_STORE_PASSWORD": "signature5",
       "RELEASE_KEY_ALIAS": "signature5",
       "RELEASE_KEY_PASSWORD": "signature5"
+    },
+    {
+      "id": "signature_6",
+      "label": "Signature 6",
+      "mode": "release_file",
+      "RELEASE_KEYSTORE_FILE": "app/signing/signature-6.jks",
+      "RELEASE_STORE_PASSWORD": "signature6",
+      "RELEASE_KEY_ALIAS": "signature6",
+      "RELEASE_KEY_PASSWORD": "signature6"
+    },
+    {
+      "id": "signature_7",
+      "label": "Signature 7",
+      "mode": "release_file",
+      "RELEASE_KEYSTORE_FILE": "app/signing/signature-7.jks",
+      "RELEASE_STORE_PASSWORD": "signature7",
+      "RELEASE_KEY_ALIAS": "signature7",
+      "RELEASE_KEY_PASSWORD": "signature7"
+    },
+    {
+      "id": "signature_8",
+      "label": "Signature 8",
+      "mode": "release_file",
+      "RELEASE_KEYSTORE_FILE": "app/signing/signature-8.jks",
+      "RELEASE_STORE_PASSWORD": "signature8",
+      "RELEASE_KEY_ALIAS": "signature8",
+      "RELEASE_KEY_PASSWORD": "signature8"
+    },
+    {
+      "id": "signature_9",
+      "label": "Signature 9",
+      "mode": "release_file",
+      "RELEASE_KEYSTORE_FILE": "app/signing/signature-9.jks",
+      "RELEASE_STORE_PASSWORD": "signature9",
+      "RELEASE_KEY_ALIAS": "signature9",
+      "RELEASE_KEY_PASSWORD": "signature9"
+    },
+    {
+      "id": "signature_10",
+      "label": "Signature 10",
+      "mode": "release_file",
+      "RELEASE_KEYSTORE_FILE": "app/signing/signature-10.jks",
+      "RELEASE_STORE_PASSWORD": "signature10",
+      "RELEASE_KEY_ALIAS": "signature10",
+      "RELEASE_KEY_PASSWORD": "signature10"
     }
   ]
 }

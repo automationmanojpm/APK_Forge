@@ -672,7 +672,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
 
       <div class="side-section" id="signing-section">
         <h3 class="side-h">Signing (release)</h3>
-        <p class="side-hint">Five built-in signatures (<strong>Signature 1</strong> … <strong>Signature 5</strong>) are always available in the dropdown. Configure each slot’s keystore below and pick one under <strong>Release signature</strong> when building. <strong>Signature 1</strong> is prefilled from <code>.env</code> + <code>signing.defaults.env</code> on first run.</p>
+        <p class="side-hint">Ten built-in signatures (<strong>Signature 1</strong> … <strong>Signature 10</strong>) are always available in the dropdown. Configure each slot’s keystore below and pick one under <strong>Release signature</strong> when building. <strong>Signature 1</strong> is prefilled from <code>.env</code> + <code>signing.defaults.env</code> on first run.</p>
 
         <div class="field">
           <label class="f" for="signing_profile_select">Signature</label>
@@ -682,6 +682,11 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
             <option value="signature_3">Signature 3</option>
             <option value="signature_4">Signature 4</option>
             <option value="signature_5">Signature 5</option>
+            <option value="signature_6">Signature 6</option>
+            <option value="signature_7">Signature 7</option>
+            <option value="signature_8">Signature 8</option>
+            <option value="signature_9">Signature 9</option>
+            <option value="signature_10">Signature 10</option>
           </select>
         </div>
         <div class="field hidden" aria-hidden="true">
@@ -856,6 +861,11 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
             <option value="signature_3">Signature 3</option>
             <option value="signature_4">Signature 4</option>
             <option value="signature_5">Signature 5</option>
+            <option value="signature_6">Signature 6</option>
+            <option value="signature_7">Signature 7</option>
+            <option value="signature_8">Signature 8</option>
+            <option value="signature_9">Signature 9</option>
+            <option value="signature_10">Signature 10</option>
           </select>
         </div>
         <div class="field">
@@ -999,7 +1009,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       default_profile_id: "",
       profiles: [],
     });
-    var BUILTIN_SIGNATURE_COUNT = 5;
+    var BUILTIN_SIGNATURE_COUNT = 10;
 
     function signatureDisplayName(index) {
       return "Signature " + (index + 1);
@@ -1316,7 +1326,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
         populateSigningProfileDropdowns(null);
         setSigningMsg(
           (res.j.error || "Could not load signing profiles (HTTP " + res.r.status + ").") +
-            " Using built-in Signature 1–5; restart the server after deploy if this persists.",
+            " Using built-in Signature 1–10; restart the server after deploy if this persists.",
           true,
         );
       }
