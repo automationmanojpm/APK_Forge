@@ -9,8 +9,10 @@ import { stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { handleApkForgeRequest } from "../../shared/handler.js";
 import {
+  parseProjectTarget,
   validateAppProperties,
   validateBody,
+  type ProjectTarget,
 } from "../../shared/validation.js";
 import {
   readAppGradleProperties,
@@ -73,10 +75,47 @@ function resolveAndroidProjectRoot(): string {
   );
 }
 
-function loadEnv(): { ANDROID_PROJECT_ROOT: string } {
+/**
+ * AMAPI DelegatedScope tester project.
+ * Prefer DELEGATION_PROJECT_ROOT; otherwise use `<ANDROID_PROJECT_ROOT>/delegation`
+ * (in-repo copy under APK_Forge/delegation).
+ */
+function resolveDelegationProjectRoot(qaRoot: string): string | null {
+  const fromEnv = process.env.DELEGATION_PROJECT_ROOT?.trim();
+  const gradleName =
+    process.platform === "win32" ? "gradlew.bat" : "gradlew";
+  if (fromEnv) {
+    const resolved = path.resolve(fromEnv);
+    return existsSync(path.join(resolved, gradleName)) ? resolved : null;
+  }
+  const inferred = path.join(qaRoot, "delegation");
+  if (existsSync(path.join(inferred, gradleName))) {
+    return inferred;
+  }
+  return null;
+}
+
+function loadEnv(): {
+  ANDROID_PROJECT_ROOT: string;
+  DELEGATION_PROJECT_ROOT: string | null;
+} {
+  const qa = resolveAndroidProjectRoot();
   return {
-    ANDROID_PROJECT_ROOT: resolveAndroidProjectRoot(),
+    ANDROID_PROJECT_ROOT: qa,
+    DELEGATION_PROJECT_ROOT: resolveDelegationProjectRoot(qa),
   };
+}
+
+function projectRootForTarget(target: ProjectTarget): string {
+  if (target === "delegation") {
+    if (!env.DELEGATION_PROJECT_ROOT) {
+      throw new Error(
+        "Delegation project not found. Expected APK_Forge/delegation (with gradlew), or set DELEGATION_PROJECT_ROOT in apk-forge/server/.env.",
+      );
+    }
+    return env.DELEGATION_PROJECT_ROOT;
+  }
+  return env.ANDROID_PROJECT_ROOT;
 }
 
 /** Comma-separated list from APK_FORGE_CORS_ORIGINS (for static UI on another origin). */
@@ -135,13 +174,48 @@ app.get("/api/version", async () => {
   });
 });
 
-app.get("/api/config", async () => {
-  const cfg = await readAppGradleProperties(env.ANDROID_PROJECT_ROOT);
+app.get("/api/project-targets", (c) => {
+  const gradleName =
+    process.platform === "win32" ? "gradlew.bat" : "gradlew";
+  const qaRoot = env.ANDROID_PROJECT_ROOT;
+  const delRoot = env.DELEGATION_PROJECT_ROOT;
+  return json({
+    ok: true,
+    targets: [
+      {
+        id: "qa",
+        label: "QA (managed config / policy checks)",
+        root: qaRoot,
+        available: existsSync(path.join(qaRoot, gradleName)),
+      },
+      {
+        id: "delegation",
+        label: "Delegation (AMAPI DelegatedScope)",
+        root: delRoot,
+        available: Boolean(
+          delRoot && existsSync(path.join(delRoot, gradleName)),
+        ),
+      },
+    ],
+  });
+});
+
+app.get("/api/config", async (c) => {
+  const target =
+    parseProjectTarget(c.req.query("project_target") ?? "qa") ?? "qa";
+  let root: string;
+  try {
+    root = projectRootForTarget(target);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return json({ error: msg }, 400);
+  }
+  const cfg = await readAppGradleProperties(root);
   const publicUrl = (process.env.APK_FORGE_PUBLIC_URL || "").trim();
-  if (!cfg.apk_forge_endpoint && publicUrl) {
+  if (target === "qa" && !cfg.apk_forge_endpoint && publicUrl) {
     cfg.apk_forge_endpoint = publicUrl;
   }
-  return json(cfg);
+  return json({ ...cfg, project_target: target, project_root: root });
 });
 
 app.get("/api/signing-config", async () => {
@@ -394,13 +468,29 @@ app.put("/api/config", async (c) => {
   if (!validated.ok) {
     return json({ error: validated.error }, 400);
   }
+  const bodyObj =
+    typeof body === "object" && body !== null
+      ? (body as Record<string, unknown>)
+      : {};
+  const target =
+    parseProjectTarget(bodyObj.project_target) ??
+    parseProjectTarget(c.req.query("project_target")) ??
+    "qa";
+  let root: string;
   try {
-    await writeAppGradleProperties(env.ANDROID_PROJECT_ROOT, {
+    root = projectRootForTarget(target);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return json({ error: msg }, 400);
+  }
+  try {
+    await writeAppGradleProperties(root, {
       application_id: validated.application_id,
       display_name: validated.display_name,
       version_code: validated.version_code,
       version_name: validated.version_name,
-      apk_forge_endpoint: validated.apk_forge_endpoint,
+      apk_forge_endpoint:
+        target === "qa" ? validated.apk_forge_endpoint : "",
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
@@ -408,7 +498,8 @@ app.put("/api/config", async (c) => {
   }
   return json({
     ok: true,
-    message: "Saved app.* values to gradle.properties in the Android project root.",
+    project_target: target,
+    message: `Saved app.* values to gradle.properties (${target}).`,
   });
 });
 
@@ -460,11 +551,22 @@ app.post("/api/build", async (c) => {
     return json({ error: validated.error }, 400);
   }
 
+  const target =
+    parseProjectTarget(validated.inputs.project_target) ?? "qa";
+  let projectRoot: string;
+  try {
+    projectRoot = projectRootForTarget(target);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return json({ error: msg }, 400);
+  }
+
   const { result, waitedBehind } = await runSerializedBuild(
     validated.client_build_id,
     () =>
       runLocalBuild({
-        projectRoot: env.ANDROID_PROJECT_ROOT,
+        projectRoot,
+        keystoreRoot: env.ANDROID_PROJECT_ROOT,
         artifactsDir,
         inputs: validated.inputs,
         signingEnvPath: envPath,
@@ -507,6 +609,7 @@ app.post("/api/build", async (c) => {
     ...(result.signingCopyText
       ? { signing_copy_text: result.signingCopyText }
       : {}),
+    project_target: target,
     client_build_id: validated.client_build_id,
     queue: {
       waited_behind: waitedBehind,
@@ -563,5 +666,8 @@ serve(
       `APK Forge server listening on http://${info.address}:${info.port}`,
     );
     console.log(`ANDROID_PROJECT_ROOT=${env.ANDROID_PROJECT_ROOT}`);
+    console.log(
+      `DELEGATION_PROJECT_ROOT=${env.DELEGATION_PROJECT_ROOT ?? "(not found)"}`,
+    );
   },
 );

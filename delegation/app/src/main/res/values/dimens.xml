@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dimens used for key value pair dialog -->
+    <dimen name="key_value_pair_dialog_padding">8dp</dimen>
+</resources>

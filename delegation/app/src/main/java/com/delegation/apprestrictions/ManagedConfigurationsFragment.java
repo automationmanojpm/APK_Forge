@@ -1,0 +1,421 @@
+package com.delegation.apprestrictions;
+
+import static com.delegation.apprestrictions.KeyValuePairDialogFragment.RESULT_VALUE;
+
+import android.annotation.TargetApi;
+import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.RestrictionEntry;
+import android.content.RestrictionsManager;
+import android.content.pm.ApplicationInfo;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Parcelable;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.Toast;
+
+import androidx.annotation.RequiresApi;
+
+import com.delegation.R;
+import com.delegation.utils.Utils;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * This fragment shows all installed apps and allows viewing and editing application restrictions
+ * for those apps. It also allows loading the default app restrictions for each of those apps.
+ */
+public class ManagedConfigurationsFragment extends ManageAppFragment
+        implements EditDeleteArrayAdapter.OnEditButtonClickListener<RestrictionEntry> {
+    private final List<RestrictionEntry> mRestrictionEntries = new ArrayList<>();
+    private List<RestrictionEntry> mLastRestrictionEntries;
+    private DevicePolicyManager mDevicePolicyManager;
+    private RestrictionsManager mRestrictionsManager;
+    private EditDeleteArrayAdapter<RestrictionEntry> mAppRestrictionsArrayAdapter;
+    private RestrictionEntry mEditingRestrictionEntry;
+    private ComponentName mAdminComponent;
+
+    private static final int RESULT_CODE_EDIT_DIALOG = 1;
+
+    private static final int[] SUPPORTED_TYPES = {
+            KeyValuePairDialogFragment.DialogType.BOOL_TYPE,
+            KeyValuePairDialogFragment.DialogType.INT_TYPE,
+            KeyValuePairDialogFragment.DialogType.STRING_TYPE,
+            KeyValuePairDialogFragment.DialogType.STRING_ARRAY_TYPE,
+            KeyValuePairDialogFragment.DialogType.BUNDLE_TYPE,
+            KeyValuePairDialogFragment.DialogType.BUNDLE_ARRAY_TYPE
+    };
+    private static final int[] SUPPORTED_TYPES_PRE_M = {
+            KeyValuePairDialogFragment.DialogType.BOOL_TYPE,
+            KeyValuePairDialogFragment.DialogType.INT_TYPE,
+            KeyValuePairDialogFragment.DialogType.STRING_TYPE,
+            KeyValuePairDialogFragment.DialogType.STRING_ARRAY_TYPE,
+    };
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setRetainInstance(true);
+        mDevicePolicyManager =
+                (DevicePolicyManager) getActivity().getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            mRestrictionsManager =
+                    (RestrictionsManager) getActivity().getSystemService(Context.RESTRICTIONS_SERVICE);
+        }
+        if (Utils.hasDelegation(getActivity(), DevicePolicyManager.DELEGATION_APP_RESTRICTIONS)) {
+            mAdminComponent = null;
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        //getActivity().getActionBar().setTitle(R.string.managed_configurations);
+    }
+
+    protected void loadAppRestrictionsList(RestrictionEntry[] restrictionEntries) {
+        if (restrictionEntries != null) {
+            mAppRestrictionsArrayAdapter.clear();
+            mAppRestrictionsArrayAdapter.addAll(Arrays.asList(restrictionEntries));
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
+    protected RestrictionEntry[] convertBundleToRestrictions(Bundle restrictionBundle) {
+        List<RestrictionEntry> restrictionEntries = new ArrayList<>();
+        Set<String> keys = restrictionBundle.keySet();
+        for (String key : keys) {
+            Object value = restrictionBundle.get(key);
+            if (value instanceof Boolean) {
+                restrictionEntries.add(new RestrictionEntry(key, (boolean) value));
+            } else if (value instanceof Integer) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    restrictionEntries.add(new RestrictionEntry(key, (int) value));
+                }
+            } else if (value instanceof String) {
+                RestrictionEntry entry = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    entry = new RestrictionEntry(RestrictionEntry.TYPE_STRING, key);
+                }
+                entry.setSelectedString((String) value);
+                restrictionEntries.add(entry);
+            } else if (value instanceof String[]) {
+                restrictionEntries.add(new RestrictionEntry(key, (String[]) value));
+            } else if (value instanceof Bundle) {
+                addBundleEntryToRestrictions(restrictionEntries, key, (Bundle) value);
+            } else if (value instanceof Parcelable[]) {
+                addBundleArrayToRestrictions(restrictionEntries, key, (Parcelable[]) value);
+            }
+        }
+        return restrictionEntries.toArray(new RestrictionEntry[0]);
+    }
+
+    @TargetApi(Build.VERSION_CODES.M)
+    private void addBundleEntryToRestrictions(
+            List<RestrictionEntry> restrictionEntries, String key, Bundle value) {
+        restrictionEntries.add(
+                RestrictionEntry.createBundleEntry(key, convertBundleToRestrictions(value)));
+    }
+
+    @TargetApi(Build.VERSION_CODES.M)
+    private void addBundleArrayToRestrictions(
+            List<RestrictionEntry> restrictionEntries, String key, Parcelable[] value) {
+        int length = value.length;
+        RestrictionEntry[] entriesArray = new RestrictionEntry[length];
+        for (int i = 0; i < entriesArray.length; ++i) {
+            entriesArray[i] =
+                    RestrictionEntry.createBundleEntry(key, convertBundleToRestrictions((Bundle) value[i]));
+        }
+        restrictionEntries.add(RestrictionEntry.createBundleArrayEntry(key, entriesArray));
+    }
+
+    protected void showToast(String msg) {
+        Toast.makeText(getActivity(), msg, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onEditButtonClick(RestrictionEntry restrictionEntry) {
+        showEditDialog(restrictionEntry);
+    }
+
+    private void showEditDialog(final RestrictionEntry restrictionEntry) {
+        mEditingRestrictionEntry = restrictionEntry;
+        int type = KeyValuePairDialogFragment.DialogType.BOOL_TYPE;
+        Object value = null;
+        String key = "";
+        if (restrictionEntry != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                key = restrictionEntry.getKey();
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                type = getTypeIndexFromRestrictionType(restrictionEntry.getType());
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                switch (restrictionEntry.getType()) {
+                    case RestrictionEntry.TYPE_BOOLEAN:
+                        value = restrictionEntry.getSelectedState();
+                        break;
+                    case RestrictionEntry.TYPE_INTEGER:
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            value = restrictionEntry.getIntValue();
+                        }
+                        break;
+                    case RestrictionEntry.TYPE_STRING:
+                        value = restrictionEntry.getSelectedString();
+                        break;
+                    case RestrictionEntry.TYPE_MULTI_SELECT:
+                        value = restrictionEntry.getAllSelectedStrings();
+                        break;
+                    case RestrictionEntry.TYPE_BUNDLE:
+                        value =
+                                RestrictionManagerCompat.convertRestrictionsToBundle(
+                                        Arrays.asList(getRestrictionEntries(restrictionEntry)));
+                        break;
+                    case RestrictionEntry.TYPE_BUNDLE_ARRAY:
+                        RestrictionEntry[] restrictionEntries = getRestrictionEntries(restrictionEntry);
+                        Bundle[] bundles = new Bundle[restrictionEntries.length];
+                        for (int i = 0; i < restrictionEntries.length; i++) {
+                            bundles[i] =
+                                    RestrictionManagerCompat.convertRestrictionsToBundle(
+                                            Arrays.asList(getRestrictionEntries(restrictionEntries[i])));
+                        }
+                        value = bundles;
+                        break;
+                }
+            }
+        }
+        int[] supportType = (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) ? SUPPORTED_TYPES_PRE_M : SUPPORTED_TYPES;
+        KeyValuePairDialogFragment dialogFragment =
+                KeyValuePairDialogFragment.newInstance(
+                        type, true, key, value, supportType, getCurrentAppName());
+        dialogFragment.setTargetFragment(this, RESULT_CODE_EDIT_DIALOG);
+        dialogFragment.show(getFragmentManager(), "dialog");
+    }
+
+    private int getTypeIndexFromRestrictionType(int restrictionType) {
+        switch (restrictionType) {
+            case RestrictionEntry.TYPE_BOOLEAN:
+                return KeyValuePairDialogFragment.DialogType.BOOL_TYPE;
+            case RestrictionEntry.TYPE_INTEGER:
+                return KeyValuePairDialogFragment.DialogType.INT_TYPE;
+            case RestrictionEntry.TYPE_STRING:
+                return KeyValuePairDialogFragment.DialogType.STRING_TYPE;
+            case RestrictionEntry.TYPE_MULTI_SELECT:
+                return KeyValuePairDialogFragment.DialogType.STRING_ARRAY_TYPE;
+            case RestrictionEntry.TYPE_BUNDLE:
+                return KeyValuePairDialogFragment.DialogType.BUNDLE_TYPE;
+            case RestrictionEntry.TYPE_BUNDLE_ARRAY:
+                return KeyValuePairDialogFragment.DialogType.BUNDLE_ARRAY_TYPE;
+            default:
+                throw new AssertionError("Unknown restriction type");
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent result) {
+        if (resultCode != Activity.RESULT_OK) {
+            return;
+        }
+        RestrictionEntry newRestrictionEntry;
+        switch (requestCode) {
+            case RESULT_CODE_EDIT_DIALOG:
+                int type = result.getIntExtra(KeyValuePairDialogFragment.RESULT_TYPE, 0);
+                String key = result.getStringExtra(KeyValuePairDialogFragment.RESULT_KEY);
+                newRestrictionEntry = new RestrictionEntry(getRestrictionTypeFromDialogType(type), key);
+                updateRestrictionEntryFromResultIntent(newRestrictionEntry, result);
+                mAppRestrictionsArrayAdapter.remove(mEditingRestrictionEntry);
+                mEditingRestrictionEntry = null;
+                mAppRestrictionsArrayAdapter.add(newRestrictionEntry);
+                break;
+        }
+    }
+
+    // TYPE_BUNDLE and TYPE_BUNDLE_ARRAY are only supported from M onward. It is blocked in the
+    // UI side.
+    @TargetApi(Build.VERSION_CODES.M)
+    private void updateRestrictionEntryFromResultIntent(
+            RestrictionEntry restrictionEntry, Intent intent) {
+        switch (restrictionEntry.getType()) {
+            case RestrictionEntry.TYPE_BOOLEAN:
+                restrictionEntry.setSelectedState(intent.getBooleanExtra(RESULT_VALUE, false));
+                break;
+            case RestrictionEntry.TYPE_INTEGER:
+                restrictionEntry.setIntValue(intent.getIntExtra(RESULT_VALUE, 0));
+                break;
+            case RestrictionEntry.TYPE_STRING:
+                restrictionEntry.setSelectedString(intent.getStringExtra(RESULT_VALUE));
+                break;
+            case RestrictionEntry.TYPE_MULTI_SELECT:
+                restrictionEntry.setAllSelectedStrings(intent.getStringArrayExtra(RESULT_VALUE));
+                break;
+            case RestrictionEntry.TYPE_BUNDLE: {
+                Bundle bundle = intent.getBundleExtra(RESULT_VALUE);
+                restrictionEntry.setRestrictions(convertBundleToRestrictions(bundle));
+                break;
+            }
+            case RestrictionEntry.TYPE_BUNDLE_ARRAY: {
+                Parcelable[] bundleArray = intent.getParcelableArrayExtra(RESULT_VALUE);
+                RestrictionEntry[] restrictionEntryArray = new RestrictionEntry[bundleArray.length];
+                for (int i = 0; i < bundleArray.length; i++) {
+                    restrictionEntryArray[i] =
+                            RestrictionEntry.createBundleEntry(
+                                    String.valueOf(i), convertBundleToRestrictions((Bundle) bundleArray[i]));
+                }
+                restrictionEntry.setRestrictions(restrictionEntryArray);
+                break;
+            }
+        }
+    }
+
+    private int getRestrictionTypeFromDialogType(int typeIndex) {
+        switch (typeIndex) {
+            case KeyValuePairDialogFragment.DialogType.BOOL_TYPE:
+                return RestrictionEntry.TYPE_BOOLEAN;
+            case KeyValuePairDialogFragment.DialogType.INT_TYPE:
+                return RestrictionEntry.TYPE_INTEGER;
+            case KeyValuePairDialogFragment.DialogType.STRING_TYPE:
+                return RestrictionEntry.TYPE_STRING;
+            case KeyValuePairDialogFragment.DialogType.STRING_ARRAY_TYPE:
+                return RestrictionEntry.TYPE_MULTI_SELECT;
+            case KeyValuePairDialogFragment.DialogType.BUNDLE_TYPE:
+                return RestrictionEntry.TYPE_BUNDLE;
+            case KeyValuePairDialogFragment.DialogType.BUNDLE_ARRAY_TYPE:
+                return RestrictionEntry.TYPE_BUNDLE_ARRAY;
+            default:
+                throw new AssertionError("Unknown type index");
+        }
+    }
+
+    @Override
+    protected void addNewRow() {
+        showEditDialog(null);
+    }
+
+    @Override
+    public View onCreateView(
+            LayoutInflater layoutInflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = super.onCreateView(layoutInflater, container, savedInstanceState);
+        View loadDefaultButton = view.findViewById(R.id.load_default_button);
+        loadDefaultButton.setVisibility(View.VISIBLE);
+        return view;
+    }
+
+    @Override
+    protected BaseAdapter createListAdapter() {
+        mAppRestrictionsArrayAdapter =
+                new RestrictionEntryEditDeleteArrayAdapter(getActivity(), mRestrictionEntries, this, null);
+        return mAppRestrictionsArrayAdapter;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    @Override
+    protected void onSpinnerItemSelected(ApplicationInfo appInfo) {
+        String pkgName = appInfo.packageName;
+        if (!TextUtils.isEmpty(pkgName)) {
+            Bundle bundle = mDevicePolicyManager.getApplicationRestrictions(mAdminComponent, pkgName);
+            loadAppRestrictionsList(convertBundleToRestrictions(bundle));
+            mLastRestrictionEntries = new ArrayList<>(mRestrictionEntries);
+        }
+    }
+
+    /**
+     * Return the name of the application whose restrictions are currently displayed.
+     */
+    private String getCurrentAppName() {
+        ApplicationInfo applicationInfo = (ApplicationInfo) mManagedAppsSpinner.getSelectedItem();
+        return (String) getActivity().getPackageManager().getApplicationLabel(applicationInfo);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
+    private void loadManifestAppRestrictions(String pkgName) {
+        if (!TextUtils.isEmpty(pkgName)) {
+            List<RestrictionEntry> manifestRestrictions = null;
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    manifestRestrictions = mRestrictionsManager.getManifestRestrictions(pkgName);
+                }
+                convertTypeChoiceAndNullToString(manifestRestrictions);
+            } catch (NullPointerException e) {
+                // This means no default restrictions.
+            }
+            if (manifestRestrictions != null) {
+                loadAppRestrictionsList(manifestRestrictions.toArray(new RestrictionEntry[0]));
+            }
+        }
+    }
+
+    /**
+     * TODO (b/23378519): Remove this method and add support for type choice and null.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
+    private void convertTypeChoiceAndNullToString(List<RestrictionEntry> restrictionEntries) {
+        for (RestrictionEntry entry : restrictionEntries) {
+            if (entry.getType() == RestrictionEntry.TYPE_CHOICE
+                    || entry.getType() == RestrictionEntry.TYPE_NULL) {
+                entry.setType(RestrictionEntry.TYPE_STRING);
+            }
+        }
+    }
+
+    @Override
+    protected void saveConfig() {
+        String pkgName = ((ApplicationInfo) mManagedAppsSpinner.getSelectedItem()).packageName;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            mDevicePolicyManager.setApplicationRestrictions(
+                    mAdminComponent,
+                    pkgName,
+                    RestrictionManagerCompat.convertRestrictionsToBundle(mRestrictionEntries));
+        }
+        mLastRestrictionEntries = new ArrayList<>(mRestrictionEntries);
+        showToast(getString(R.string.set_app_restrictions_success, pkgName));
+    }
+
+    @Override
+    protected void resetConfig() {
+        mAppRestrictionsArrayAdapter.clear();
+        mAppRestrictionsArrayAdapter.addAll(mLastRestrictionEntries);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
+    @Override
+    protected void loadDefault() {
+        loadManifestAppRestrictions(
+                ((ApplicationInfo) mManagedAppsSpinner.getSelectedItem()).packageName);
+    }
+
+    @TargetApi(Build.VERSION_CODES.M)
+    private RestrictionEntry[] getRestrictionEntries(RestrictionEntry restrictionEntry) {
+        return restrictionEntry.getRestrictions();
+    }
+
+    public class RestrictionEntryEditDeleteArrayAdapter
+            extends EditDeleteArrayAdapter<RestrictionEntry> {
+
+        public RestrictionEntryEditDeleteArrayAdapter(
+                Context context,
+                List<RestrictionEntry> entries,
+                OnEditButtonClickListener<RestrictionEntry> onEditButtonClickListener,
+                OnDeleteButtonClickListener<RestrictionEntry> onDeleteButtonClickListener) {
+            super(context, entries, onEditButtonClickListener, onDeleteButtonClickListener);
+        }
+
+        @Override
+        protected String getDisplayName(RestrictionEntry entry) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                return entry.getKey();
+            }
+            return "";
+        }
+    }
+}

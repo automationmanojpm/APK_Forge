@@ -1,0 +1,732 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/swipeRefresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/delegation_bg"
+    tools:context=".MainActivity">
+
+    <ScrollView
+        android:id="@+id/svMain"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:id="@+id/llScopeSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@color/delegation_summary_bg"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/tvScopeSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/delegation_section"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="1 of 8 scopes delegated" />
+
+                <TextView
+                    android:id="@+id/tvPackageId"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/delegation_muted"
+                    android:textSize="12sp"
+                    tools:text="Package: com.delegation.amapi" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvDelegationHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@color/delegation_hint_bg"
+                android:padding="12dp"
+                android:text="@string/delegation_scope_hint"
+                android:textColor="@color/delegation_muted"
+                android:textSize="13sp" />
+
+            <!-- App management -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llAppManagement"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvAppManagement"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_management" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="ENABLE_SYSTEM_APP" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvEnableSystemApp"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/enable_system_apps" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/textEnableSysAppByPackage"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/enable_a_system_app_by_package_name" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Block Uninstallation -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llBlockUnistallation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvBlockUninstallation"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/block_uninstallation" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="BLOCK_UNINSTALL" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvBlockUBPN"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/block_unistallation_by_package_name" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/textBlockUL"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/block_uninstalltion_list" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- App Restrictions -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llAppRestrictions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvRestrictions"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_restrictions" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="MANAGED_CONFIGURATIONS" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvAppRestrictionManager"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_restriction_manager" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Certificate management -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llCertificateManagement"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvCertificationmanagemnet"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/certificate_management" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="CERT_INSTALL" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvInstallPAPKeyCertificate"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/install_a_private_public_key_pair" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvRemovePAPKeyCertificate"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/remove_a_private_public_key_pair" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvInstallCACertificate"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/install_a_ca_certificate" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvGetAListCACertificate"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/get_a_list_of_ca_certificates" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvRemoveAllCACertificate"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/remove_all_ca_certificates" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Permission management -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llPermissionCertification"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvPermissionManagement"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/permission_management" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="PERMISSION_GRANT" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvManageAppPermissions"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/manage_app_permissions" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Package access -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llAppAccessManagement"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvAppPackageManagement"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/package_app_management" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="PACKAGE_ACCESS" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvHideApps"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/hide_apps" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvUnHideApps"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unhide_apps" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvSuspendApps"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/suspend_apps" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvUnsuspendApps"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/unsuspend_apps" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Network logging -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llNetworkLogging"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvLabelNetworkLogging"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/network_logging" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="NETWORK_ACTIVITY_LOGS" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvNetworkLogging"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/network_logging" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Security logging -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="@color/delegation_card"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/delegation_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/llSecurityLogging"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvLabelSecurityLogging"
+                                style="@style/Delegation.SectionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/security_logging" />
+
+                            <TextView
+                                style="@style/Delegation.ScopeEnum"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="SECURITY_LOGS" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Delegation.ScopeStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_delegation_status_no"
+                            android:tag="delegation_status"
+                            android:text="@string/scope_not_delegated"
+                            android:textColor="@color/delegation_status_no" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvSecurityLogging"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/security_logging" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/delegation_divider" />
+
+                    <TextView
+                        android:id="@+id/tvPreRebootSecurityLogging"
+                        style="@style/Delegation.ActionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/pre_reboot_security_logging" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

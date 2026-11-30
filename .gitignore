@@ -21,3 +21,10 @@ apk-forge/server/node_modules/
 
 # Per-build launcher/logo overlay (APK Forge)
 app/src/forgeOverlay/res/
+delegation/app/src/forgeOverlay/res/
+delegation/app/build/
+delegation/build/
+delegation/.gradle/
+delegation/local.properties
+delegation/app/debug/
+delegation/app/release/

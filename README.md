@@ -116,3 +116,11 @@ Local **Release** (Studio or APK Forge) signs with the committed QA keystore in 
 - In-app browser (Open test URL) and in-app camera (Capture photo)
 - **Explore files** — in-app file explorer (folder list, navigate, open/share). Storage is **profile-scoped**: install in the personal profile to browse personal files, or in the work profile to browse work files. No cross-profile access. Managed config `qa_disable_files` disables the action.
 - **Device EID (eUICC)** — **Fetch EID** tries the device APIs first; if Android blocks third-party access, it uses managed config `qa_device_eid` when the EMM sets it (e.g. from Android Management API `hardwareInfo.euiccChipInfo`)
+
+---
+
+## Delegation project (AMAPI DelegatedScope)
+
+In-repo Android app under [`delegation/`](delegation/) — select **Delegation** in the APK Forge Project radio to build it with the same identity / signing / icon flow.
+
+Used to test [DelegatedScope](https://developers.google.com/android/management/reference/rest/v1/enterprises.policies#DelegatedScope) after the EMM grants scopes to the built `applicationId`. See [`delegation/README.md`](delegation/README.md).

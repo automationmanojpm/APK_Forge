@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="gray">#FF9E9E9E</color>
+
+    <!-- Semantic (light) — slate teal, not default purple -->
+    <color name="delegation_primary">#FF1A5F7A</color>
+    <color name="delegation_primary_dark">#FF0F3D4D</color>
+    <color name="delegation_bg">#FFF4F6F7</color>
+    <color name="delegation_card">#FFFFFFFF</color>
+    <color name="delegation_section">#FF1A5F7A</color>
+    <color name="delegation_body">#FF1C1B1F</color>
+    <color name="delegation_muted">#FF5F6368</color>
+    <color name="delegation_divider">#FFE0E0E0</color>
+    <color name="delegation_row_pressed">#14000000</color>
+    <color name="delegation_hint_bg">#FFE8F1F4</color>
+    <color name="delegation_summary_bg">#FFDCEAED</color>
+    <color name="delegation_status_yes">#FF1B5E20</color>
+    <color name="delegation_status_yes_bg">#FFC8E6C9</color>
+    <color name="delegation_status_no">#FF5F6368</color>
+    <color name="delegation_status_no_bg">#FFE8EAED</color>
+</resources>

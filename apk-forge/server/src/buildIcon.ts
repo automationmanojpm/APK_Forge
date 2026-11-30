@@ -191,6 +191,54 @@ async function writeNew(
 }
 
 /**
+ * True when density mipmaps already provide a bitmap launcher icon.
+ * Used so we can safely drop adaptive-icon XML for MDM / managed Play catalogs.
+ */
+async function hasDensityLauncherBitmaps(resRoot: string): Promise<boolean> {
+  let names: string[];
+  try {
+    names = await fs.readdir(resRoot);
+  } catch {
+    return false;
+  }
+  for (const dirName of names) {
+    if (!dirName.startsWith("mipmap-") || dirName.includes("anydpi")) {
+      continue;
+    }
+    for (const ext of [".png", ".webp"]) {
+      if (await pathExists(path.join(resRoot, dirName, `ic_launcher${ext}`))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Move aside adaptive-icon XML when density PNG/WebP mipmaps exist.
+ * Managed Play / many MDMs cannot extract adaptive icons and show a generic briefcase;
+ * the launcher still works from density bitmaps after install.
+ */
+export async function stripAdaptiveLauncherIconsForMdm(
+  projectRoot: string,
+): Promise<void> {
+  const resRoot = path.join(projectRoot, "app", "src", "main", "res");
+  if (!(await hasDensityLauncherBitmaps(resRoot))) {
+    return;
+  }
+  const anydpi = path.join(resRoot, "mipmap-anydpi-v26");
+  const backupRoot = iconBackupRoot(projectRoot);
+  await fs.mkdir(backupRoot, { recursive: true });
+  const backups: BackupEntry[] = activeIconBackups.slice();
+  for (const base of ["ic_launcher", "ic_launcher_round"]) {
+    for (const ext of [".xml", ".png", ".webp"]) {
+      await moveAside(path.join(anydpi, `${base}${ext}`), backupRoot, backups);
+    }
+  }
+  activeIconBackups = backups;
+}
+
+/**
  * Replace launcher/logo assets in app/src/main/res for one build.
  * Originals are moved under forgeOverlay/icon-backup (outside res/).
  */

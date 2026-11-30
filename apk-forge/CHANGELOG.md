@@ -1,5 +1,19 @@
 # APK Forge changelist
 
+## 1.6.0 — 2026-11-27
+- Project radio: **QA** (existing template) or **Delegation** (AMAPI DelegatedScope tester)
+- In-repo Android project at `delegation/` (copied + Forge `-Papp.*` / `RELEASE_*` signing)
+- API: `GET /api/project-targets`; `project_target` on config load/save and `POST /api/build`
+- Infers Delegation root as `<ANDROID_PROJECT_ROOT>/delegation` (optional `DELEGATION_PROJECT_ROOT` override)
+- Auto-copy `local.properties` (sdk.dir) from QA root into Delegation when missing
+- Download card: download icon + clearer button-style APK link
+- Strip adaptive launcher XML when density mipmaps exist (managed Play / MDM catalog icon)
+- Delegation: removed `mipmap-anydpi-v26` adaptive icons so store listing can show bitmaps
+- Delegation UI: Delegated / Not delegated badges, scope summary strip, chevron rows, dark theme polish
+- Security & Network Logs: sample entries when empty; last retrieved display persisted across Back
+- Diagnostics (⋮ menu): observed DelegatedScope grant/revoke history, logging On/Off/Not delegated status
+- DiagnosticsStore: debounce/coalesce duplicate history; Robolectric unit tests
+
 ## 1.5.1 — 2026-09-23
 - Ten fixed built-in slots: **Signature 1** … **Signature 10** (was five)
 - Added QA keystores `signature-6.jks` … `signature-10.jks` under `app/signing/`

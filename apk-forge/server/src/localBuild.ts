@@ -23,6 +23,7 @@ import {
   materializeForgeOverlay,
   restoreForgeIconBackups,
   scrubResBackupDebris,
+  stripAdaptiveLauncherIconsForMdm,
 } from "./buildIcon.js";
 import { readArtifactSigningInfo } from "./artifactSigning.js";
 
@@ -40,7 +41,8 @@ function stripBase64Whitespace(b64: string): string {
 async function applyProfileSigning(
   mode: SigningProfileMode,
   creds: SigningConfigRecord,
-  projectRoot: string,
+  /** Root used to resolve relative RELEASE_KEYSTORE_FILE paths (usually QA repo). */
+  keystoreRoot: string,
   childEnv: NodeJS.ProcessEnv,
   created: string[],
 ): Promise<void> {
@@ -105,7 +107,7 @@ async function applyProfileSigning(
   const al = creds.RELEASE_KEY_ALIAS?.trim();
   const kp = creds.RELEASE_KEY_PASSWORD?.trim();
   if (kf && sp && al && kp) {
-    const resolvedKf = resolveReleaseKeystorePath(kf, projectRoot);
+    const resolvedKf = resolveReleaseKeystorePath(kf, keystoreRoot);
     try {
       await fs.access(resolvedKf);
     } catch {
@@ -149,7 +151,7 @@ async function prepareSigningFromProfile(
   profilesPath: string,
   envPath: string,
   defaultsPath: string,
-  projectRoot: string,
+  keystoreRoot: string,
 ): Promise<{
   childEnv: NodeJS.ProcessEnv;
   cleanup: () => Promise<void>;
@@ -159,19 +161,19 @@ async function prepareSigningFromProfile(
     profilesPath,
     envPath,
     defaultsPath,
-    projectRoot,
+    keystoreRoot,
   );
   const profile = getSigningProfileById(store, profileId);
   if (!profile) {
     throw new Error(`Signing profile not found: ${profileId}`);
   }
-  await assertSigningProfileReadyForBuild(profile, projectRoot);
+  await assertSigningProfileReadyForBuild(profile, keystoreRoot);
   const created: string[] = [];
   const childEnv: NodeJS.ProcessEnv = { ...process.env };
   await applyProfileSigning(
     profile.mode,
     profileToConfigRecord(profile),
-    projectRoot,
+    keystoreRoot,
     childEnv,
     created,
   );
@@ -188,7 +190,7 @@ async function prepareSigningFromProfile(
 
 async function prepareSigning(
   signing_mode: string,
-  projectRoot: string,
+  keystoreRoot: string,
 ): Promise<{ childEnv: NodeJS.ProcessEnv; cleanup: () => Promise<void> }> {
   const created: string[] = [];
   const childEnv: NodeJS.ProcessEnv = { ...process.env };
@@ -207,7 +209,7 @@ async function prepareSigning(
         CUSTOM_ANDROID_KEY_ALIAS: process.env.CUSTOM_ANDROID_KEY_ALIAS ?? "",
         CUSTOM_ANDROID_KEY_PASSWORD: process.env.CUSTOM_ANDROID_KEY_PASSWORD ?? "",
       }),
-      projectRoot,
+      keystoreRoot,
       childEnv,
       created,
     );
@@ -234,7 +236,7 @@ async function prepareSigning(
         ANDROID_KEY_ALIAS: process.env.ANDROID_KEY_ALIAS ?? "",
         ANDROID_KEY_PASSWORD: process.env.ANDROID_KEY_PASSWORD ?? "",
       }),
-      projectRoot,
+      keystoreRoot,
       childEnv,
       created,
     );
@@ -259,7 +261,7 @@ async function prepareSigning(
       RELEASE_KEY_ALIAS: process.env.RELEASE_KEY_ALIAS ?? "",
       RELEASE_KEY_PASSWORD: process.env.RELEASE_KEY_PASSWORD ?? "",
     }),
-    projectRoot,
+    keystoreRoot,
     childEnv,
     created,
   );
@@ -419,6 +421,40 @@ async function pickBuiltArtifact(
   );
 }
 
+/**
+ * Ensure projectRoot/local.properties exists so Gradle can find the Android SDK.
+ * Prefer copying from keystoreRoot (QA repo); else write sdk.dir from ANDROID_HOME / ANDROID_SDK_ROOT.
+ */
+async function ensureLocalProperties(
+  projectRoot: string,
+  keystoreRoot: string,
+): Promise<void> {
+  const dest = path.join(projectRoot, "local.properties");
+  try {
+    await fs.access(dest);
+    return;
+  } catch {
+    /* missing */
+  }
+  const src = path.join(keystoreRoot, "local.properties");
+  try {
+    await fs.access(src);
+    await fs.copyFile(src, dest);
+    return;
+  } catch {
+    /* no QA local.properties */
+  }
+  const sdk =
+    process.env.ANDROID_HOME?.trim() ||
+    process.env.ANDROID_SDK_ROOT?.trim() ||
+    "";
+  if (!sdk) {
+    return;
+  }
+  const escaped = sdk.replace(/\\/g, "\\\\");
+  await fs.writeFile(dest, `sdk.dir=${escaped}\n`, "utf8");
+}
+
 /** Gradle output names may include spaces in versionName; reject path tricks only. */
 export function isSafeArtifactFilename(name: string): boolean {
   if (!name || name.includes("..") || /[/\\]/.test(name)) {
@@ -431,6 +467,11 @@ export async function runLocalBuild(options: {
   projectRoot: string;
   artifactsDir: string;
   inputs: Record<string, string>;
+  /**
+   * Root for relative RELEASE_KEYSTORE_FILE paths (QA repo with app/signing/).
+   * Defaults to projectRoot. Pass ANDROID_PROJECT_ROOT when building Delegation.
+   */
+  keystoreRoot?: string;
   /** When set, signing keys are re-read from this .env before each release build (keeps process.env in sync with disk). */
   signingEnvPath?: string;
   /** Project-predefined RELEASE_* used when matching keys in signingEnvPath are empty. */
@@ -463,15 +504,20 @@ export async function runLocalBuild(options: {
     signingProfilesPath,
   } = options;
   const root = path.resolve(projectRoot);
+  const keystoreRoot = path.resolve(options.keystoreRoot || projectRoot);
+  const targetLabel = inputs.project_target?.trim() || "qa";
   const gradlewName = process.platform === "win32" ? "gradlew.bat" : "gradlew";
   try {
     await fs.access(path.join(root, gradlewName));
   } catch {
     return {
       ok: false,
-      error: `ANDROID_PROJECT_ROOT has no ${gradlewName}: ${root}`,
+      error: `Project root for "${targetLabel}" has no ${gradlewName}: ${root}`,
     };
   }
+
+  // Delegation (and other secondary roots) need sdk.dir; reuse QA local.properties when missing.
+  await ensureLocalProperties(root, keystoreRoot);
 
   let cleanup: (() => Promise<void>) | undefined;
   let iconTempPath: string | undefined;
@@ -492,13 +538,13 @@ export async function runLocalBuild(options: {
           signingProfilesPath,
           signingEnvPath,
           signingDefaultsPath ?? "",
-          root,
+          keystoreRoot,
         );
         signingProfileId = profileId;
         signingProfileLabel = fromProfile.profileLabel;
         signing = fromProfile;
       } else {
-        signing = await prepareSigning(inputs.signing_mode, root);
+        signing = await prepareSigning(inputs.signing_mode, keystoreRoot);
       }
     } else {
       signing = { childEnv: { ...process.env }, cleanup: async () => {} };
@@ -518,7 +564,12 @@ export async function runLocalBuild(options: {
         };
       }
       iconTempPath = icon.filePath;
+      // Replaces adaptive XML with density bitmaps (MDM / managed Play friendly).
       await materializeForgeOverlay(root, icon);
+    } else {
+      // No custom upload: still drop adaptive XML when density mipmaps exist
+      // so catalogs can show the icon (launcher already could).
+      await stripAdaptiveLauncherIconsForMdm(root);
     }
 
     await fs.mkdir(options.artifactsDir, { recursive: true });

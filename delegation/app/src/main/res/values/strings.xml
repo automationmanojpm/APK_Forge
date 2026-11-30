@@ -1,0 +1,267 @@
+<resources>
+    <!-- app_name is supplied by Gradle resValue (app.displayName / APK Forge). -->
+    <string name="delegation_scope_hint">Green = EMM granted that DelegatedScope. Pull down to refresh after policy sync.</string>
+    <string name="scope_delegated">Delegated</string>
+    <string name="scope_not_delegated">Not delegated</string>
+    <string name="app_version_label">Version %1$s (%2$d)</string>
+    <string name="app_version_subtitle">v%1$s (%2$d)</string>
+    <string name="scope_summary">%1$d of %2$d scopes delegated</string>
+    <string name="scope_package_label">Package: %1$s</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="diagnostics_refresh">Refresh</string>
+    <string name="diagnostics_clear_history">Clear history</string>
+    <string name="diagnostics_cleared">Diagnostics history cleared</string>
+    <string name="diagnostics_scopes_changed_toast">Delegated scopes changed — open ⋮ Diagnostics</string>
+    <string name="diagnostics_disclaimer">Local observations only. This is not AMAPI lastPolicySyncTime — check your EMM device resource for official policy sync time.</string>
+    <string name="diagnostics_section_device">Device</string>
+    <string name="diagnostics_section_scopes">Current scopes</string>
+    <string name="diagnostics_section_logging">Logging</string>
+    <string name="diagnostics_section_observed">Observations</string>
+    <string name="diagnostics_section_history">Scope change history</string>
+    <string name="diagnostics_scopes_none">No scopes delegated yet</string>
+    <string name="diagnostics_scope_count">%1$d scope(s)</string>
+    <string name="diagnostics_history_empty">No scope changes recorded yet. Pull to refresh on the main list, or wait for the EMM to update delegatedScopes.</string>
+    <string name="diagnostics_last_scope_change_label">Last scope change</string>
+    <string name="diagnostics_last_scope_change">%1$s</string>
+    <string name="diagnostics_last_scope_source">Source: %1$s</string>
+    <string name="diagnostics_last_refresh">Last app observation: %1$s</string>
+    <string name="diagnostics_security_logging">Security logging</string>
+    <string name="diagnostics_network_logging">Network logging</string>
+    <string name="diagnostics_flag_yes">On</string>
+    <string name="diagnostics_flag_no">Off</string>
+    <string name="diagnostics_flag_not_delegated">Not delegated</string>
+    <string name="diagnostics_flag_unknown">Unknown</string>
+    <string name="diagnostics_history_added">Added: %1$s</string>
+    <string name="diagnostics_history_removed">Removed: %1$s</string>
+    <string name="diagnostics_history_scopes">After: %1$s</string>
+    <string name="diagnostics_device_block">Package: %1$s\nAndroid: API %2$d (%3$s)\nDevice owner app: %4$s\nProfile owner app: %5$s</string>
+
+    <!-- Strings for managing apps -->
+    <string name="apps_management_title">Apps management</string>
+    <string name="package_name_hints">Package name</string>
+    <string name="package_name_error">Package not found: %s</string>
+    <string name="enable_system_apps_title">Enable system apps</string>
+    <string name="enable_system_apps_by_package_name">Enable a system app by package name</string>
+    <string name="enable_system_apps_by_package_name_success_msg">%s is enabled.</string>
+    <string name="device_policy_manager_is_null">Device policy manager is null</string>
+    <string name="enable_system_apps_by_intent">Enable a system app by intent</string>
+    <string name="enable_system_apps_failure_msg">Failed to enable system apps that receive the
+        given intent
+    </string>
+    <string name="enable_system_apps_attempt_msg">Enabled system apps that receive the given intent
+    </string>
+
+
+    <string name="no_disabled_system_apps">All system apps have been enabled.</string>
+    <string name="block_uninstalltion_list">Block uninstallation list</string>
+    <string name="block_unistallation_by_package_name">Block uninstallation by package name</string>
+    <string name="block_uninstallation">Block Uninstallation</string>
+    <string name="enable_a_system_app_by_package_name">Enable a system app by package name</string>
+    <string name="enable_system_apps">Enable system apps</string>
+    <string name="app_management">App management</string>
+    <string name="manage_app_permissions">Manage app permissions</string>
+
+
+    <string name="app_restriction_manager">App restriction manager</string>
+    <string name="install_a_ca_certificate">Install a CA certificate</string>
+    <string name="all_ca_certificates_removed">All CA certificates have been removed.</string>
+    <string name="no_ca_certificate">There is no CA certificate installed.</string>
+    <string name="installed_ca_title">Installed CA certificates</string>
+    <!-- Strings for certificate management  -->
+    <string name="certificate_management_title">Certificate management</string>
+    <string name="request_manage_credentials">Request to manage credentials</string>
+    <string name="install_key_certificate">Install a private/public key pair</string>
+    <string name="remove_key_certificate">Remove a private/public key pair</string>
+    <string name="remove_keypair_successfully">The key pair is removed.</string>
+    <string name="remove_keypair_fail">The key pair failed to remove.</string>
+    <string name="key_override_alias">Override client certificates with alias</string>
+    <string name="certificate_password_prompt_title">Extract certificate</string>
+    <string name="certificate_password_prompt_enter_password">Type the password to extract the
+        certificates.
+    </string>
+    <string name="certificate_password_prompt_incorrect">Type the correct password.</string>
+    <string name="certificate_alias_prompt_title">Name the certificate</string>
+    <string name="certificate_alias_prompt_certificate_name">Certificate name:</string>
+    <string name="certificate_added">\"%s\" certificate added.</string>
+    <string name="certificate_add_failed">\"%s\" certificate could not be installed.</string>
+    <string name="not_a_key_certificate">The selected certificate is not a private key certificate.
+    </string>
+    <string name="user_selectability_description">User-selectability</string>
+    <string name="user_selectability_checkbox">Make user-selectable</string>
+
+    <string name="permission_management">Permission management</string>
+    <string name="unsuspend_apps">Unsuspend apps</string>
+    <string name="suspend_apps">Suspend apps</string>
+    <string name="unhide_apps">Unhide apps</string>
+    <string name="hide_apps">Hide apps</string>
+    <string name="package_app_management">Package App management</string>
+    <string name="certificate_management">Certificate management</string>
+
+    <string name="input_package_name_hints">Enter a package name</string>
+
+    <!-- Strings for block uninstall -->
+    <string name="block_uninstallation_title">Block uninstallation</string>
+    <string name="block_uninstallation_by_pkg">Block uninstallation by package name</string>
+    <string name="block_uninstallation_list">Block uninstallation list</string>
+    <string name="uninstallation_blocked">%s uninstallation has been blocked.
+    </string>
+    <string name="uninstallation_allowed">%s uninstallation has been allowed.
+    </string>
+    <string name="block_uninstallation_failed_invalid_pkgname">Could not update block uninstallation
+        policy on an invalid package name.
+    </string>
+    <string name="block">Block</string>
+    <string name="unblock">Unblock</string>
+    <string name="close">Close</string>
+
+    <string name="install_existing_packages_title">Install existing package</string>
+    <string name="install_existing_packages_by_package_title">Install existing package by package</string>
+    <string name="install_existing_packages_success_msg">%s is installed.</string>
+    <string name="no_uninstalled_apps">All cached apps have been installed.</string>
+    <string name="enable">Enable</string>
+    <string name="invalid_system_apps_action">Invalid action</string>
+    <string name="install_apk_package_title">Install package from APK file</string>
+    <string name="uninstall_packages_title">Uninstall package</string>
+    <string name="hide_apps_title">Hide apps</string>
+    <string name="hide_apps_parent_title">Hide apps on parent</string>
+    <string name="hide_apps_empty">All apps are hidden.</string>
+    <string name="hide_apps_success">%s is now hidden.</string>
+    <string name="hide_apps_failure">%s cannot be hidden, because it is an active admin or
+        required by the system.</string>
+    <string name="hide_apps_system_failure">%s cannot be hidden, because the provided package
+        is not a system package.</string>
+    <string name="unhide_apps_title">Unhide apps</string>
+    <string name="unhide_apps_parent_title">Unhide apps on parent</string>
+    <string name="unhide_apps_empty">No apps are currently hidden.</string>
+    <string name="unhide_apps_success">%s is no longer hidden.</string>
+    <string name="unhide_apps_failure">%s cannot be unhidden.</string>
+    <string name="unhide_apps_system_failure">%s cannot be unhidden, because the provided package
+        is not a system package.</string>
+    <string name="suspend_apps_title">Suspend apps</string>
+    <string name="suspend_apps_empty">All apps are suspended.</string>
+    <string name="suspend_apps_success">%s is now suspended.</string>
+    <string name="suspend_apps_failure">%s cannot be suspended.</string>
+    <string name="unsuspend_apps_title">Unsuspend apps</string>
+    <string name="unsuspend_apps_empty">No apps are currently suspended.</string>
+    <string name="unsuspend_apps_success">%s is no longer suspended.</string>
+    <string name="unsuspend_apps_failure">%s cannot be unsuspended.</string>
+    <string name="clear_app_data_title">Clear app data</string>
+    <string name="clear_app_data_empty">No apps available.</string>
+    <string name="clear_app_data_success">%s data is now cleared.</string>
+    <string name="clear_app_data_failure">%s data cannot be cleared.</string>
+    <string name="keep_uninstalled_packages">Keep uninstalled packages</string>
+    <string name="enter_package_name">Enter package name</string>
+    <string name="package_name_empty_error">Package name cannot be empty</string>
+
+    <string name="install_ca_certificate">Install a CA certificate</string>
+    <string name="install_ca_successfully">The selected CA certificate is installed.</string>
+    <string name="install_ca_fail">The selected CA certificate is not installed.</string>
+
+
+    <string name="all_done_explanation_device_owner">To manage the device open this application.
+    </string>
+    <string name="add_account_title">Provisioning finished successfully</string>
+    <string name="add_account_explanation">To add an account, select the corresponding option below. Select skip if you want to add it later:
+    </string>
+    <string name="add_account">Add account</string>
+    <string name="add_account_with_name">Add account with name</string>
+    <string name="add_account_skip">Skip</string>
+    <string name="add_account_dialog_title">Account name:</string>
+    <string name="fail_to_add_account">Failed to add account</string>
+    <string name="remove_account">Remove account</string>
+    <string name="success_remove_account">Account removed: %s</string>
+    <string name="fail_to_remove_account">Failed to remove account: %s</string>
+    <string name="no_accounts_available">No accounts available.</string>
+    <string name="icon">Icon</string>
+    <string name="manage_apps">Manage applications</string>
+    <string name="reset">Reset</string>
+    <string name="save">Save</string>
+    <string name="migration_not_supported">Unable to migrate account into profile</string>
+    <string name="provisioning_not_supported">Device provisioning is not enabled</string>
+    <string name="provisioning_failed_or_cancelled">Provisioning failed or cancelled</string>
+    <string name="provisioning_params_title">Select provisioning parameters</string>
+    <string name="provisioning_params_color">Color: </string>
+    <string name="provisioning_params_logo">Logo: </string>
+    <string name="provisioning_params_select">Select</string>
+    <string name="error_opening_image_file">Error opening image file</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+
+
+    <!-- strings used in the alert dialog for editing application restrictions. -->
+    <string name="select_type">Select type:</string>
+    <string name="app_restrictions_key">Key:</string>
+    <string name="key_hint">Restriction key</string>
+    <string name="app_restrictions_value">Value:</string>
+    <string name="edit_bundle_instruction">Add values on the Edit screen</string>
+    <string name="key_empty_error">Restriction key should not be empty</string>
+    <string name="value_not_valid">Restriction value is not valid</string>
+    <string name="restriction_save_label">Save</string>
+    <string name="restriction_cancel_label">Cancel</string>
+    <!-- Text shown in configure button when bundle/bundle array is chosen -->
+    <string name="configure">Configure</string>
+
+
+    <!-- Strings for permission policies -->
+    <string name="set_default_permission_policy">Get/Set default permission policy</string>
+    <string name="permission_policy_prompt">Prompt</string>
+    <string name="permission_policy_auto_accept">Auto accept</string>
+    <string name="permission_policy_auto_deny">Auto deny</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_default">Let user decide</string>
+    <string name="permission_deny">Deny</string>
+    <!-- Message displayed when there are no apps permissions to show. -->
+    <string name="app_permissions_empty">There are no permissions to display for this app.</string>
+    <string name="permission_grant_scope_missing">PERMISSION_GRANT is not delegated to this app. Add \"PERMISSION_GRANT\" to applications[].delegatedScopes for this packageId in your AMAPI / EMM policy, then reopen this screen.</string>
+    <string name="permission_grant_updated">Permission policy updated.</string>
+    <string name="permission_grant_rejected">Could not set permission state (DPM returned false). Check that PERMISSION_GRANT is delegated and the permission is runtime/dangerous. On Android 12+, some sensor permissions only grant on fully managed devices.</string>
+    <string name="permission_grant_security_error">Permission change blocked (SecurityException). Ensure PERMISSION_GRANT is delegated to this app.</string>
+    <string name="permission_grant_failed">Permission change failed: %1$s</string>
+
+    <!-- Strings for app restrictions -->
+    <string name="managed_configurations">Managed configurations</string>
+    <string name="define_bundle">Define bundle</string>
+    <string name="define_bundle_array">Define bundle array</string>
+    <string name="load_manifest_restrictions">Load manifest restrictions</string>
+    <string name="set_app_restrictions_success">Successfully set app restrictions for %s</string>
+    <string name="app_restrictions_info">%1$s - %2$s</string>
+    <string name="plus">+</string>
+    <string name="app_restrictions_managing_package">App restrictions manager</string>
+    <string name="get_a_list_of_ca_certificates">Get a list of CA certificates</string>
+    <string name="remove_all_ca_certificates">Remove all CA certificates</string>
+    <string name="install_a_private_public_key_pair">Install a private/public key pair</string>
+    <string name="remove_a_private_public_key_pair">Remove a private/public key pair</string>
+
+    <string name="on_network_logs_available_success">Network logs batch %d retrieved and saved. Open Network Logging to view.</string>
+    <string name="on_network_logs_available_failure">Could not retrieve network logs</string>
+    <string name="on_network_logs_available_token_failure">Could not retrieve network logs batch %d</string>
+    <string name="network_logs_empty_howto">No network log batch yet.\n\nHow to populate:\n1) Ensure NETWORK_ACTIVITY_LOGS is delegated and this section is enabled.\n2) Browse the web / open apps to generate traffic.\n3) Wait for a toast: \"Network logs batch … retrieved\".\n4) Tap Refresh (or reopen this screen).\n\nLogging enabled: %1$s\nDelegated: %2$s</string>
+    <string name="network_logs_sample_banner">---- SAMPLE network logs (not from DevicePolicyManager) ----\nLogging enabled: %1$s · Delegated: %2$s\nReal batches appear after NETWORK_LOGS_AVAILABLE.</string>
+    <string name="network_logs_refresh">Refresh</string>
+    <string name="logs_showing_sample">Showing sample logs for demo</string>
+    <string name="logs_showing_saved">---- Showing last saved logs (kept after Back) ----</string>
+    <string name="logs_saved_cleared">Saved logs cleared</string>
+    <string name="logs_clear_saved">Clear saved</string>
+    <string name="logs_none_saved">No saved logs to clear</string>
+    <string name="logs_yes">yes</string>
+    <string name="logs_no">no</string>
+
+    <!-- Enterprise security logging -->
+    <string name="enable_security_logging">Enable security logging</string>
+    <string name="request_security_logs">Request security logs</string>
+    <string name="request_pre_reboot_security_logs">Request pre-reboot security logs</string>
+    <string name="failed_to_retrieve_security_logs">No security log batch available yet (DPM returned null).\n\nHow to populate:\n1) Ensure SECURITY_LOGS is delegated.\n2) Logging must be enabled (this screen tries to enable it).\n3) Generate events: lock/unlock, wrong PIN, install/remove CA, reboot.\n4) Wait until Android notifies SECURITY_LOGS_AVAILABLE (toast), then Refresh.\n\nPolling too early also returns null — wait and try again.\n\nLogging enabled: %1$s\nDelegated: %2$s</string>
+    <string name="failed_to_retrieve_pre_reboot_security_logs">No pre-reboot security logs (unsupported on many devices, or none available).\nPrefer normal Security Logging for demos.\n\nLogging enabled: %1$s\nDelegated: %2$s</string>
+    <string name="security_logs_sample_banner">---- SAMPLE security logs (not from DevicePolicyManager) ----\nLogging enabled: %1$s · Delegated: %2$s\nReal batches appear after SECURITY_LOGS_AVAILABLE.</string>
+    <string name="exception_retrieving_security_logs">Not allowed to retrieve security logs (SecurityException). Check SECURITY_LOGS delegation and device mode/API level.</string>
+    <string name="security_logs_retrieved_message">---- Logs retrieved %s ----</string>
+    <string name="on_security_logs_available">Security logs ready — open Security Logging and Refresh</string>
+    <string name="security_logs_refresh">Refresh</string>
+    <string name="security_logs_enabled_now">Security logging enabled</string>
+    <string name="security_logs_enable_failed">Could not enable security logging: %1$s</string>
+    <string name="app_restrictions">App Restrictions</string>
+    <string name="security_logging">Security Logging</string>
+    <string name="pre_reboot_security_logging">Pre Reboot Security Logging</string>
+    <string name="network_logging">Network Logging</string>
+
+</resources>

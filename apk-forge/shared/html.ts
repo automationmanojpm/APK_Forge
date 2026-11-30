@@ -500,22 +500,82 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     }
     .download-block {
       margin-top: 0.75rem;
-      padding: 0.85rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: calc(var(--radius) - 4px);
-      background: var(--bg-elevated);
+      padding: 1rem;
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: calc(var(--radius) - 2px);
+      background:
+        linear-gradient(160deg, rgba(45, 212, 191, 0.1) 0%, transparent 42%),
+        var(--bg-elevated);
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.85rem;
       max-width: 100%;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     }
     .download-link {
-      color: var(--accent);
-      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.55) 0%, rgba(13, 148, 136, 0.35) 100%);
+      color: #ecfeff;
+      font-weight: 650;
       text-decoration: none;
       word-break: break-all;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
-    .download-link:hover { color: #5eead4; }
+    .download-link:hover {
+      color: #fff;
+      border-color: rgba(94, 234, 212, 0.75);
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.75) 0%, rgba(20, 184, 166, 0.4) 100%);
+      transform: translateY(-1px);
+    }
+    .download-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .download-link[aria-busy="true"] {
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .download-link-icon {
+      flex-shrink: 0;
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(236, 254, 255, 0.14);
+      border: 1px solid rgba(236, 254, 255, 0.22);
+    }
+    .download-link-icon svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      display: block;
+    }
+    .download-link-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+    .download-link-kicker {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(204, 251, 241, 0.8);
+    }
+    .download-link-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      word-break: break-all;
+    }
     .signing-info {
       display: flex;
       flex-direction: column;
@@ -803,6 +863,20 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     <div class="main main-stack">
       <section class="card app-config-card" aria-labelledby="app-fields-title">
         <p id="app-fields-title" class="card-legend">App · gradle.properties &amp; Gradle -P</p>
+        <fieldset class="signing-mode-fieldset field" id="project-target-fieldset">
+          <legend class="signing-mode-legend">Project</legend>
+          <div class="signing-mode-options">
+            <label>
+              <input type="radio" name="project_target" id="project_target_qa" value="qa" checked />
+              <span>QA — managed config / policy &amp; intent checks</span>
+            </label>
+            <label>
+              <input type="radio" name="project_target" id="project_target_delegation" value="delegation" />
+              <span>Delegation — AMAPI <code>DelegatedScope</code> tester</span>
+            </label>
+          </div>
+          <p id="project-target-note" class="note" style="margin-top:0.5rem;margin-bottom:0"></p>
+        </fieldset>
         <div class="field">
           <label class="f" for="application_id">applicationId</label>
           <div class="application-id-row">
@@ -825,7 +899,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
         <div class="field">
           <label class="f" for="app_icon_file">App icon &amp; logo (optional)</label>
           <input class="f" id="app_icon_file" type="file" accept="image/png,image/webp,.png,.webp" />
-          <p class="note" style="margin-top:0.4rem;margin-bottom:0">Square <strong>PNG</strong> ≥512×512 recommended (WebP also accepted). Used for launcher icon and in-app logo. Max 2&nbsp;MB. Adaptive icons are replaced with bitmaps so MDMs (e.g. AnyMDM) can show the logo.</p>
+          <p class="note" style="margin-top:0.4rem;margin-bottom:0">Square <strong>PNG</strong> ≥512×512 recommended (WebP also accepted). Used for launcher icon and in-app logo. Max 2&nbsp;MB. <strong>Upload a PNG for managed Play / MDM catalogs</strong> — they often cannot read adaptive icons and show a generic briefcase until install. Forge packages density bitmaps so the store listing can show the logo.</p>
           <div id="app-icon-preview-wrap" class="app-icon-preview-wrap hidden">
             <img id="app_icon_preview" class="app-icon-preview" alt="Icon preview" />
             <button type="button" class="btn" id="app_icon_clear">Clear icon</button>
@@ -1128,14 +1202,40 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       var dlName = j.artifact || "artifact.apk";
       a.href = dlUrl;
       a.className = "download-link";
-      a.textContent = "Download " + dlName;
       a.rel = "noopener noreferrer";
       a.download = dlName;
+      a.setAttribute("aria-label", "Download " + dlName);
+
+      var iconWrap = document.createElement("span");
+      iconWrap.className = "download-link-icon";
+      iconWrap.setAttribute("aria-hidden", "true");
+      iconWrap.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
+        '<polyline points="7 10 12 15 17 10"/>' +
+        '<line x1="12" y1="15" x2="12" y2="3"/>' +
+        "</svg>";
+
+      var copy = document.createElement("span");
+      copy.className = "download-link-copy";
+      var kicker = document.createElement("span");
+      kicker.className = "download-link-kicker";
+      kicker.textContent = "Download APK";
+      var nameEl = document.createElement("span");
+      nameEl.className = "download-link-name";
+      nameEl.textContent = dlName;
+      copy.appendChild(kicker);
+      copy.appendChild(nameEl);
+      a.appendChild(iconWrap);
+      a.appendChild(copy);
+
       a.addEventListener("click", function (ev) {
         ev.preventDefault();
         a.setAttribute("aria-busy", "true");
-        var prev = a.textContent;
-        a.textContent = "Preparing download…";
+        var prevName = nameEl.textContent;
+        var prevKicker = kicker.textContent;
+        kicker.textContent = "Preparing";
+        nameEl.textContent = "Fetching " + dlName + "…";
         fetch(dlUrl, { credentials: "same-origin", cache: "no-store" })
           .then(function (r) {
             if (!r.ok) throw new Error("Download failed (HTTP " + r.status + ")");
@@ -1156,7 +1256,8 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
             window.location.assign(dlUrl);
           })
           .finally(function () {
-            a.textContent = prev;
+            kicker.textContent = prevKicker;
+            nameEl.textContent = prevName;
             a.removeAttribute("aria-busy");
           });
       });
@@ -1617,8 +1718,60 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       configMsg.className = "note" + (isErr ? " err" : "");
     }
 
+    function getProjectTarget() {
+      var checked = document.querySelector('input[name="project_target"]:checked');
+      return checked && checked.value === "delegation" ? "delegation" : "qa";
+    }
+
+    function setProjectTargetNote(text, isErr) {
+      var note = document.getElementById("project-target-note");
+      if (!note) return;
+      note.textContent = text || "";
+      note.className = "note" + (isErr ? " err" : "");
+      note.style.marginTop = "0.5rem";
+      note.style.marginBottom = "0";
+    }
+
+    async function refreshProjectTargets() {
+      var delRadio = document.getElementById("project_target_delegation");
+      try {
+        var r = await fetch(apiUrl("/api/project-targets"));
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok) {
+          setProjectTargetNote(j.error || ("HTTP " + r.status), true);
+          return;
+        }
+        var targets = Array.isArray(j.targets) ? j.targets : [];
+        var del = targets.find(function (t) { return t.id === "delegation"; });
+        var available = !!(del && del.available);
+        if (delRadio) {
+          delRadio.disabled = !available;
+          if (!available && getProjectTarget() === "delegation") {
+            var qaRadio = document.getElementById("project_target_qa");
+            if (qaRadio) qaRadio.checked = true;
+          }
+        }
+        if (!available) {
+          setProjectTargetNote(
+            "Delegation project missing (expected repo/delegation with gradlew).",
+            true,
+          );
+        } else {
+          setProjectTargetNote(
+            getProjectTarget() === "delegation"
+              ? "Builds from in-repo delegation/ (DelegatedScope tester)."
+              : "Builds from the QA template (app/).",
+            false,
+          );
+        }
+      } catch (e) {
+        setProjectTargetNote(String(e && e.message ? e.message : e), true);
+      }
+    }
+
     function readAppFieldsPayload() {
       return {
+        project_target: getProjectTarget(),
         application_id: document.getElementById("application_id").value.trim(),
         display_name: document.getElementById("display_name").value.trim(),
         version_code: document.getElementById("version_code").value.trim(),
@@ -1740,7 +1893,10 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       setConfigMsg("", false);
       loadConfigBtn.disabled = true;
       try {
-        var r = await fetch(apiUrl("/api/config"));
+        var target = getProjectTarget();
+        var r = await fetch(
+          apiUrl("/api/config?project_target=" + encodeURIComponent(target)),
+        );
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) {
           setConfigMsg(j.error || ("HTTP " + r.status), true);
@@ -1751,7 +1907,11 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
         document.getElementById("version_code").value = j.version_code || "";
         document.getElementById("version_name").value = j.version_name || "";
         syncPlayStoreLink();
-        setConfigMsg("Loaded from gradle.properties.", false);
+        setConfigMsg(
+          "Loaded from gradle.properties (" + target + ").",
+          false,
+        );
+        await refreshProjectTargets();
       } catch (e) {
         setConfigMsg(String(e && e.message ? e.message : e), true);
       } finally {
@@ -1873,6 +2033,13 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     }
 
     loadConfigBtn.addEventListener("click", loadConfigFromProject);
+    document.querySelectorAll('input[name="project_target"]').forEach(function (el) {
+      el.addEventListener("change", function () {
+        refreshProjectTargets().then(function () {
+          return loadConfigFromProject();
+        });
+      });
+    });
     saveConfigBtn.addEventListener("click", onSaveConfigClick);
     loadSigningBtn.addEventListener("click", loadSigningFromEnv);
     saveSigningBtn.addEventListener("click", onSaveSigningClick);
@@ -2188,7 +2355,9 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     });
     populateSigningProfileDropdowns(null);
     refreshSigningProfilesAndLoadActive("signature_1");
-    loadConfigFromProject();
+    refreshProjectTargets().then(function () {
+      return loadConfigFromProject();
+    });
   </script>
 </body>
 </html>`;

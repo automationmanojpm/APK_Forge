@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="block_uninstallation">Block Uninstallation</string>
+    <string name="enable_a_system_app_by_package_name">Enable a system app by package name</string>
+    <string name="enable_system_apps">Enable system apps</string>
+    <string name="app_management">App management</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Semantic (dark) — slate teal, high contrast -->
+    <color name="delegation_primary">#FF7EB8C9</color>
+    <color name="delegation_primary_dark">#FF0F3D4D</color>
+    <color name="delegation_bg">#FF121212</color>
+    <color name="delegation_card">#FF1E1E1E</color>
+    <color name="delegation_section">#FF7EB8C9</color>
+    <color name="delegation_body">#FFF1F3F4</color>
+    <color name="delegation_muted">#FFB0B3B8</color>
+    <color name="delegation_divider">#FF3A3A3A</color>
+    <color name="delegation_row_pressed">#33FFFFFF</color>
+    <color name="delegation_hint_bg">#FF1A2A30</color>
+    <color name="delegation_summary_bg">#FF1E3036</color>
+    <color name="delegation_status_yes">#FFA5D6A7</color>
+    <color name="delegation_status_yes_bg">#FF1B3D24</color>
+    <color name="delegation_status_no">#FFB0B3B8</color>
+    <color name="delegation_status_no_bg">#FF2C2C2C</color>
+</resources>

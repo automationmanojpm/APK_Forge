@@ -73,6 +73,21 @@ export function validateAppProperties(raw: unknown):
   };
 }
 
+/** Which Android project Forge builds: QA template or DelegatedScope tester. */
+export const PROJECT_TARGETS = ["qa", "delegation"] as const;
+export type ProjectTarget = (typeof PROJECT_TARGETS)[number];
+
+export function parseProjectTarget(raw: unknown): ProjectTarget | null {
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const t = raw.trim().toLowerCase();
+  if (t === "qa" || t === "delegation") {
+    return t;
+  }
+  return null;
+}
+
 /** Optional; browser sends a new UUID per Start build for queue status polling. */
 const CLIENT_BUILD_ID_RE = /^[\w-]{8,128}$/;
 
@@ -99,6 +114,15 @@ export function validateBody(raw: unknown):
     typeof o.signing_profile_id === "string" ? o.signing_profile_id.trim() : "";
   const build_variant =
     typeof o.build_variant === "string" ? o.build_variant.trim() : "";
+  const project_target_raw =
+    typeof o.project_target === "string" ? o.project_target.trim() : "qa";
+  const project_target = parseProjectTarget(project_target_raw);
+  if (!project_target) {
+    return {
+      ok: false,
+      error: "project_target must be qa or delegation",
+    };
+  }
 
   if (artifact_type !== "apk" && artifact_type !== "aab") {
     return { ok: false, error: "artifact_type must be apk or aab" };
@@ -155,6 +179,7 @@ export function validateBody(raw: unknown):
       apk_forge_endpoint: app.apk_forge_endpoint,
       artifact_type,
       build_variant,
+      project_target,
       ...(signing_profile_id ? { signing_profile_id } : {}),
       ...(signing_mode ? { signing_mode } : { signing_mode: "default" }),
       ...(icon_token_raw ? { icon_token: icon_token_raw } : {}),
