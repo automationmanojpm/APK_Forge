@@ -184,7 +184,7 @@ app.get("/api/project-targets", (c) => {
     targets: [
       {
         id: "qa",
-        label: "QA (managed config / policy checks)",
+        label: "Google Hosted Private App (Managed Play)",
         root: qaRoot,
         available: existsSync(path.join(qaRoot, gradleName)),
       },

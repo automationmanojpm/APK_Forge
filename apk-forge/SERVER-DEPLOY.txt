@@ -53,10 +53,9 @@ Linux VM (no Docker):
   (use systemd + reverse proxy / TLS as you prefer; see deploy/Caddyfile)
 
 Gradle wrappers (cold VM):
-  QA project:        ./gradlew --version          → Gradle 9.3.1
-  Delegation project: ./delegation/gradlew --version → Gradle 8.11.1
-  Run both once after clone/pull so the first UI build does not time out
-  downloading services.gradle.org (they are separate distributions).
+  Private App + Delegation both use Gradle **9.3.1** (shared distribution cache).
+  Pre-warm once:  ./gradlew --version
+  (or ./delegation/gradlew --version — same zip)
   Server SDK from deploy/oracle-setup.sh installs platforms;android-35 and
   build-tools;35.0.0 — Delegation compileSdk/targetSdk 35 expects those.
 

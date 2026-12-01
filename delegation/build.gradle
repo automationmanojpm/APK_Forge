@@ -1,26 +1,10 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-buildscript {
-    ext.kotlin_version = "1.9.24"
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        // Align with server SDK (platform-35 / build-tools 35.0.0 from oracle-setup.sh).
-        // Gradle 8.11.1 — separate from QA's 9.3.1; pre-warm with ./gradlew --version on new VMs.
-        classpath "com.android.tools.build:gradle:8.7.3"
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.4.2'
-    }
+// Same Gradle distribution as the Google Hosted Private App root (9.3.1) so Forge
+// VMs share one wrapper cache / daemon family. AGP matches root libs.versions.toml.
+// AGP 9+ has built-in Kotlin — do not apply org.jetbrains.kotlin.android.
+plugins {
+    id 'com.android.application' version '9.1.1' apply false
 }
 
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-
-task clean(type: Delete) {
-    delete rootProject.buildDir
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
 }

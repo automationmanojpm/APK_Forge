@@ -1,6 +1,6 @@
-# testApp
+# APK Forge / testApp
 
-Android QA app template (managed config / policy checks, build info, device EID) with optional **APK Forge** (local web UI + Gradle builds).
+**Google Hosted Private App** template (Managed Play private app — managed config / policy checks, build info, device EID) plus an in-repo **Delegation** (AMAPI `DelegatedScope`) tester, with optional **APK Forge** (local web UI + Gradle builds).
 
 ## How to run the Android app
 
@@ -71,6 +71,13 @@ Output: `app/build/outputs/apk/debug/`.
 
 Use this when you want a browser UI to edit signing / `app.*` properties and trigger Gradle builds on the same machine.
 
+In the **Project** picker choose:
+
+| Project | What it builds |
+|---------|----------------|
+| **Google Hosted Private App** | Root `app/` template (Managed Play private app / policy checks) |
+| **Delegation** | In-repo [`delegation/`](delegation/) AMAPI `DelegatedScope` tester |
+
 ### Prerequisites
 
 - **Node.js 18+**
@@ -101,13 +108,13 @@ Full deploy notes (Docker, Linux VM, signing env keys): [`apk-forge/SERVER-DEPLO
 | **GitHub Actions** | Push/PR → debug APK; **`v*`** tags or manual run → signed release (APK and/or AAB). See [`docs/BUILD.md`](docs/BUILD.md). |
 | **APK Forge + VM** | Internal builds on a host with SDK installed. See [`apk-forge/SERVER-DEPLOY.txt`](apk-forge/SERVER-DEPLOY.txt). |
 
-Local **Release** (Studio or APK Forge) signs with the committed QA keystore in [`app/signing/`](app/signing/) when no `RELEASE_*` env is set. Override via `apk-forge/server/.env` or CI secrets — not for Play Store.
+Local **Release** (Studio or APK Forge) signs with the committed template keystore in [`app/signing/`](app/signing/) when no `RELEASE_*` env is set. Override via `apk-forge/server/.env` or CI secrets — not for Play Store.
 
 **Custom icon / logo:** In APK Forge, under App fields, optionally upload a square **PNG or WebP** (≥512×512 recommended, max 2 MB). It becomes the launcher icon and the in-app logo for that build only.
 
 ---
 
-## App features (QA screen)
+## App features (Google Hosted Private App)
 
 - Build / device info (copy, share, print, save, email)
 - App logo (default template or forged custom icon)
@@ -121,6 +128,6 @@ Local **Release** (Studio or APK Forge) signs with the committed QA keystore in 
 
 ## Delegation project (AMAPI DelegatedScope)
 
-In-repo Android app under [`delegation/`](delegation/) — select **Delegation** in the APK Forge Project radio to build it with the same identity / signing / icon flow.
+In-repo Android app under [`delegation/`](delegation/) — select **Delegation** in the APK Forge **Project** picker to build it with the same identity / signing / icon flow.
 
 Used to test [DelegatedScope](https://developers.google.com/android/management/reference/rest/v1/enterprises.policies#DelegatedScope) after the EMM grants scopes to the built `applicationId`. See [`delegation/README.md`](delegation/README.md).

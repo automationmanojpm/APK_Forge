@@ -18,6 +18,11 @@
 - Delegation: Gradle **8.11.1** / AGP **8.7.3**, compileSdk/targetSdk **35**, build-tools **35.0.0** (server SDK)
 - Deploy docs: pre-warm `./gradlew` and `./delegation/gradlew` on cold VMs
 - Faster builds: Linux Forge keeps Gradle daemon; QA + Delegation enable parallel + build cache
+- Project picker: card-style **Google Hosted Private App** (teal) vs **Delegation** (amber) with active badge
+- Build progress + result show project, app, version, and output; lock Project/app fields while building
+- Custom confirm dialog before discarding an undownloaded build (replaces `window.confirm`)
+- Delegation Gradle/AGP aligned with Private App (**9.3.1** / **9.1.1**, built-in Kotlin) for shared wrapper cache
+- Stop tracking `delegation/app/*.jks` (use Forge signing profiles; gitignore local keystores)
 
 ## 1.5.1 — 2026-09-23
 - Ten fixed built-in slots: **Signature 1** … **Signature 10** (was five)

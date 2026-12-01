@@ -28,3 +28,6 @@ delegation/.gradle/
 delegation/local.properties
 delegation/app/debug/
 delegation/app/release/
+# Local/private keystores — use Forge signing profiles, not committed .jks
+delegation/app/*.jks
+delegation/app/*.keystore

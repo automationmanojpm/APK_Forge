@@ -72,6 +72,8 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       --muted: #94a3b8;
       --accent: #2dd4bf;
       --accent-dim: #0f766e;
+      --project-delegation: #f59e0b;
+      --project-delegation-dim: #b45309;
       --danger: #f87171;
       --success: #4ade80;
       --radius: 14px;
@@ -353,7 +355,8 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     .btn-link:hover {
       color: #5eead4;
     }
-    dialog.save-auth-dialog {
+    dialog.save-auth-dialog,
+    dialog.confirm-dialog {
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0;
@@ -362,16 +365,28 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       max-width: min(22rem, 94vw);
       box-shadow: var(--shadow);
     }
-    dialog.save-auth-dialog::backdrop {
+    dialog.confirm-dialog {
+      max-width: min(26rem, 94vw);
+    }
+    dialog.save-auth-dialog::backdrop,
+    dialog.confirm-dialog::backdrop {
       background: rgba(0, 0, 0, 0.55);
     }
-    .save-auth-dialog-inner {
+    .save-auth-dialog-inner,
+    .confirm-dialog-inner {
       padding: 1.25rem 1.35rem;
     }
-    .save-auth-dialog-title {
+    .save-auth-dialog-title,
+    .confirm-dialog-title {
       margin: 0 0 0.5rem;
       font-size: 1rem;
       font-weight: 600;
+    }
+    .confirm-dialog-body {
+      margin: 0 0 1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
     details.signing-default-details {
       margin-top: 0.65rem;
@@ -469,6 +484,106 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       letter-spacing: 0.1em;
       color: var(--muted);
       margin: 0 0 1rem;
+    }
+    .card-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+      margin: 0 0 1rem;
+    }
+    .card-legend-row .card-legend {
+      margin: 0;
+    }
+    .project-active-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+    .project-active-badge--qa {
+      color: var(--accent);
+      border-color: rgba(45, 212, 191, 0.4);
+      background: rgba(45, 212, 191, 0.12);
+    }
+    .project-active-badge--delegation {
+      color: var(--project-delegation);
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .app-config-card[data-project="qa"] {
+      border-left: 3px solid var(--accent);
+    }
+    .app-config-card[data-project="delegation"] {
+      border-left: 3px solid var(--project-delegation);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.06) 0%, var(--surface) 42%);
+    }
+    .project-target-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    @media (max-width: 560px) {
+      .project-target-options { grid-template-columns: 1fr; }
+    }
+    .project-target-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin: 0;
+      padding: 0.75rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      line-height: 1.35;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .project-target-card input[type="radio"] {
+      margin-top: 0.2rem;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+    .project-target-card--delegation input[type="radio"] {
+      accent-color: var(--project-delegation);
+    }
+    .project-target-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+    .project-target-card-title {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+    .project-target-card-sub {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .project-target-card--qa:has(input:checked) {
+      border-color: rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+      background: rgba(45, 212, 191, 0.08);
+    }
+    .project-target-card--delegation:has(input:checked) {
+      border-color: rgba(245, 158, 11, 0.6);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .project-target-card:has(input:disabled) {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
     }
     .row-actions {
       display: flex;
@@ -678,12 +793,82 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       border: 1px solid var(--border);
       border-radius: var(--radius);
     }
+    #build-progress[data-project="qa"] {
+      border-left: 3px solid var(--accent);
+    }
+    #build-progress[data-project="delegation"] {
+      border-left: 3px solid var(--project-delegation);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.07) 0%, var(--bg-elevated) 50%);
+    }
     #build-progress .build-progress-meta { font-size: 0.78rem; color: var(--muted); margin: 0.35rem 0 0.5rem; }
     #build-queue-status {
       font-size: 0.78rem;
       color: var(--accent);
       margin: 0.35rem 0 0;
       line-height: 1.4;
+    }
+    #build-progress[data-project="delegation"] #build-queue-status {
+      color: var(--project-delegation);
+    }
+    .build-job-summary {
+      margin: 0 0 0.65rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.35);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .build-job-summary strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .build-job-summary-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.55rem;
+      margin: 0 0 0.35rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .build-job-chip {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .build-job-chip--qa {
+      color: var(--accent);
+      border-color: rgba(45, 212, 191, 0.4);
+      background: rgba(45, 212, 191, 0.12);
+    }
+    .build-job-chip--delegation {
+      color: var(--project-delegation);
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .build-job-summary dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.2rem 0.65rem;
+    }
+    .build-job-summary dt {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .build-job-summary dd {
+      margin: 0;
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-all;
     }
     .build-progress-track {
       width: 100%; height: 0.5rem; border-radius: 999px; overflow: hidden;
@@ -694,9 +879,16 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       background: linear-gradient(90deg, var(--accent-dim), var(--accent), var(--accent-dim));
       animation: build-progress-slide 1.25s ease-in-out infinite;
     }
+    #build-progress[data-project="delegation"] .build-progress-fill {
+      background: linear-gradient(90deg, var(--project-delegation-dim), var(--project-delegation), var(--project-delegation-dim));
+    }
     @keyframes build-progress-slide {
       0% { transform: translateX(-100%); }
       100% { transform: translateX(320%); }
+    }
+    .app-config-card.is-build-locked,
+    .output-config-card.is-build-locked {
+      opacity: 0.72;
     }
 
     .site-footer {
@@ -861,18 +1053,27 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     </aside>
 
     <div class="main main-stack">
-      <section class="card app-config-card" aria-labelledby="app-fields-title">
-        <p id="app-fields-title" class="card-legend">App · gradle.properties &amp; Gradle -P</p>
+      <section class="card app-config-card" data-project="qa" aria-labelledby="app-fields-title">
+        <div class="card-legend-row">
+          <p id="app-fields-title" class="card-legend">App · gradle.properties &amp; Gradle -P</p>
+          <span id="project-active-badge" class="project-active-badge project-active-badge--qa">Private App</span>
+        </div>
         <fieldset class="signing-mode-fieldset field" id="project-target-fieldset">
           <legend class="signing-mode-legend">Project</legend>
-          <div class="signing-mode-options">
-            <label>
+          <div class="project-target-options">
+            <label class="project-target-card project-target-card--qa">
               <input type="radio" name="project_target" id="project_target_qa" value="qa" checked />
-              <span>QA — managed config / policy &amp; intent checks</span>
+              <span class="project-target-card-body">
+                <span class="project-target-card-title">Google Hosted Private App</span>
+                <span class="project-target-card-sub">Managed Play private app · policy &amp; intent checks</span>
+              </span>
             </label>
-            <label>
+            <label class="project-target-card project-target-card--delegation">
               <input type="radio" name="project_target" id="project_target_delegation" value="delegation" />
-              <span>Delegation — AMAPI <code>DelegatedScope</code> tester</span>
+              <span class="project-target-card-body">
+                <span class="project-target-card-title">Delegation</span>
+                <span class="project-target-card-sub">AMAPI DelegatedScope tester</span>
+              </span>
             </label>
           </div>
           <p id="project-target-note" class="note" style="margin-top:0.5rem;margin-bottom:0"></p>
@@ -952,7 +1153,8 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       </section>
 
       <button class="btn btn-primary" id="go" type="button">Start build</button>
-      <div id="build-progress" class="hidden" aria-live="polite" aria-busy="false">
+      <div id="build-progress" class="hidden" data-project="qa" aria-live="polite" aria-busy="false">
+        <div id="build-progress-summary" class="build-job-summary" hidden></div>
         <p class="note" style="margin-top:0"><strong id="build-progress-phase">Starting Gradle…</strong></p>
         <p class="build-progress-meta" id="build-progress-meta">Elapsed 0:00</p>
         <p id="build-queue-status" class="hidden" aria-live="polite"></p>
@@ -980,6 +1182,19 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       <div class="row-actions" style="margin-top:1rem">
         <button type="button" class="btn" id="save-auth-dialog-cancel">Cancel</button>
         <button type="button" class="btn" id="save-auth-dialog-submit">Sign in and save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-discard-dialog" class="confirm-dialog" aria-labelledby="confirm-discard-title">
+    <div class="confirm-dialog-inner">
+      <h3 class="confirm-dialog-title" id="confirm-discard-title">Start a new build?</h3>
+      <p class="confirm-dialog-body" id="confirm-discard-body">
+        A finished build is ready to download. Starting a new build will remove that download link from this page.
+      </p>
+      <div class="row-actions" style="margin-top:0">
+        <button type="button" class="btn" id="confirm-discard-cancel">Keep download</button>
+        <button type="button" class="btn btn-primary" id="confirm-discard-ok">Start new build</button>
       </div>
     </div>
   </dialog>
@@ -1015,8 +1230,10 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     const buildProgress = document.getElementById("build-progress");
     const buildProgressPhase = document.getElementById("build-progress-phase");
     const buildProgressMeta = document.getElementById("build-progress-meta");
+    const buildProgressSummary = document.getElementById("build-progress-summary");
     const buildQueueStatus = document.getElementById("build-queue-status");
     var queuePollId = null;
+    var buildFormLocked = false;
     /** True when a download link is on screen and the user has not saved the file yet. */
     var pendingUndownloadedArtifact = false;
     const applicationIdInput = document.getElementById("application_id");
@@ -1050,6 +1267,9 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     const saveAuthDialogErr = document.getElementById("save-auth-dialog-err");
     const saveAuthDialogCancel = document.getElementById("save-auth-dialog-cancel");
     const saveAuthDialogSubmit = document.getElementById("save-auth-dialog-submit");
+    const confirmDiscardDialog = document.getElementById("confirm-discard-dialog");
+    const confirmDiscardCancel = document.getElementById("confirm-discard-cancel");
+    const confirmDiscardOk = document.getElementById("confirm-discard-ok");
     const signingDefaultCredentialSource = document.getElementById("signing_default_credential_source");
     const signingDefaultReleasePanel = document.getElementById("signing-default-release-panel");
     const signingDefaultAndroidPanel = document.getElementById("signing-default-android-panel");
@@ -1728,6 +1948,22 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       return checked && checked.value === "delegation" ? "delegation" : "qa";
     }
 
+    function syncProjectTargetUi() {
+      var target = getProjectTarget();
+      var card = document.querySelector(".app-config-card");
+      var badge = document.getElementById("project-active-badge");
+      if (card) {
+        card.setAttribute("data-project", target);
+      }
+      if (badge) {
+        var isDel = target === "delegation";
+        badge.textContent = isDel ? "DELEGATION" : "Private App";
+        badge.className =
+          "project-active-badge project-active-badge--" +
+          (isDel ? "delegation" : "qa");
+      }
+    }
+
     function setProjectTargetNote(text, isErr) {
       var note = document.getElementById("project-target-note");
       if (!note) return;
@@ -1744,6 +1980,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) {
           setProjectTargetNote(j.error || ("HTTP " + r.status), true);
+          syncProjectTargetUi();
           return;
         }
         var targets = Array.isArray(j.targets) ? j.targets : [];
@@ -1765,12 +2002,14 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
           setProjectTargetNote(
             getProjectTarget() === "delegation"
               ? "Builds from in-repo delegation/ (DelegatedScope tester)."
-              : "Builds from the QA template (app/).",
+              : "Builds the Google Hosted Private App template (app/).",
             false,
           );
         }
+        syncProjectTargetUi();
       } catch (e) {
         setProjectTargetNote(String(e && e.message ? e.message : e), true);
+        syncProjectTargetUi();
       }
     }
 
@@ -2040,6 +2279,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     loadConfigBtn.addEventListener("click", loadConfigFromProject);
     document.querySelectorAll('input[name="project_target"]').forEach(function (el) {
       el.addEventListener("change", function () {
+        syncProjectTargetUi();
         refreshProjectTargets().then(function () {
           return loadConfigFromProject();
         });
@@ -2082,9 +2322,122 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       return "Still running…";
     }
 
-    function showBuildProgress(show) {
+    function projectLabel(target) {
+      return target === "delegation"
+        ? "Delegation"
+        : "Google Hosted Private App";
+    }
+
+    function fillBuildJobSummaryEl(el, body) {
+      if (!el || !body) return;
+      var target =
+        body.project_target === "delegation" ? "delegation" : "qa";
+      var chipClass =
+        "build-job-chip build-job-chip--" +
+        (target === "delegation" ? "delegation" : "qa");
+      var variant =
+        body.build_variant === "debug" ? "Debug" : "Release";
+      var artifact =
+        (body.artifact_type || "apk").toUpperCase();
+      el.innerHTML =
+        '<div class="build-job-summary-title">' +
+        "<span>Building</span>" +
+        '<span class="' +
+        chipClass +
+        '">' +
+        projectLabel(target) +
+        "</span>" +
+        "</div>" +
+        "<dl>" +
+        "<dt>App</dt><dd>" +
+        escapeHtml(body.display_name || "—") +
+        "</dd>" +
+        "<dt>applicationId</dt><dd>" +
+        escapeHtml(body.application_id || "—") +
+        "</dd>" +
+        "<dt>Version</dt><dd>" +
+        escapeHtml(
+          (body.version_name || "—") +
+            " (" +
+            (body.version_code || "—") +
+            ")",
+        ) +
+        "</dd>" +
+        "<dt>Output</dt><dd>" +
+        escapeHtml(variant + " · " + artifact) +
+        "</dd>" +
+        "</dl>";
+      el.hidden = false;
+    }
+
+    function appendBuildJobSummary(parent, body) {
+      if (!parent || !body) return;
+      var wrap = document.createElement("div");
+      wrap.className = "build-job-summary";
+      fillBuildJobSummaryEl(wrap, body);
+      var title = wrap.querySelector(".build-job-summary-title span");
+      if (title && title.textContent === "Building") {
+        title.textContent = "Built";
+      }
+      parent.appendChild(wrap);
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setBuildFormLocked(locked) {
+      buildFormLocked = !!locked;
+      var appCard = document.querySelector(".app-config-card");
+      var outCard = document.querySelector(".output-config-card");
+      if (appCard) appCard.classList.toggle("is-build-locked", buildFormLocked);
+      if (outCard) outCard.classList.toggle("is-build-locked", buildFormLocked);
+
+      document.querySelectorAll('input[name="project_target"]').forEach(function (el) {
+        if (buildFormLocked) {
+          el.dataset.lockPrevDisabled = el.disabled ? "1" : "0";
+          el.disabled = true;
+        } else {
+          el.disabled = el.dataset.lockPrevDisabled === "1";
+          delete el.dataset.lockPrevDisabled;
+        }
+      });
+
+      [
+        "application_id",
+        "display_name",
+        "version_code",
+        "version_name",
+        "build_variant",
+        "artifact_type",
+        "build_signing_profile",
+      ].forEach(function (id) {
+        var node = document.getElementById(id);
+        if (node) node.disabled = buildFormLocked;
+      });
+      if (loadConfigBtn) loadConfigBtn.disabled = buildFormLocked;
+      if (saveConfigBtn) saveConfigBtn.disabled = buildFormLocked;
+      if (appIconFile) appIconFile.disabled = buildFormLocked;
+      if (appIconClear) appIconClear.disabled = buildFormLocked;
+    }
+
+    function showBuildProgress(show, body) {
       buildProgress.classList.toggle("hidden", !show);
       buildProgress.setAttribute("aria-busy", show ? "true" : "false");
+      if (show && body) {
+        var target =
+          body.project_target === "delegation" ? "delegation" : "qa";
+        buildProgress.setAttribute("data-project", target);
+        fillBuildJobSummaryEl(buildProgressSummary, body);
+      } else if (!show && buildProgressSummary) {
+        buildProgressSummary.hidden = true;
+        buildProgressSummary.innerHTML = "";
+        buildProgress.setAttribute("data-project", getProjectTarget());
+      }
     }
 
     function setBuildQueueStatus(text) {
@@ -2282,11 +2635,48 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
       return j.icon_token;
     }
 
+    function confirmDiscardUndownloadedBuild() {
+      return new Promise(function (resolve) {
+        if (!confirmDiscardDialog || typeof confirmDiscardDialog.showModal !== "function") {
+          resolve(
+            window.confirm(
+              "A finished build is ready to download. Starting a new build will remove that download link. Continue?",
+            ),
+          );
+          return;
+        }
+        var settled = false;
+        var finish = function (ok) {
+          if (settled) return;
+          settled = true;
+          if (confirmDiscardCancel) {
+            confirmDiscardCancel.removeEventListener("click", onCancel);
+          }
+          if (confirmDiscardOk) {
+            confirmDiscardOk.removeEventListener("click", onOk);
+          }
+          confirmDiscardDialog.removeEventListener("cancel", onCancel);
+          try {
+            if (confirmDiscardDialog.open) confirmDiscardDialog.close();
+          } catch (e) { /* ignore */ }
+          resolve(!!ok);
+        };
+        var onCancel = function () { finish(false); };
+        var onOk = function () { finish(true); };
+        if (confirmDiscardCancel) {
+          confirmDiscardCancel.addEventListener("click", onCancel);
+        }
+        if (confirmDiscardOk) {
+          confirmDiscardOk.addEventListener("click", onOk);
+        }
+        confirmDiscardDialog.addEventListener("cancel", onCancel);
+        confirmDiscardDialog.showModal();
+      });
+    }
+
     go.addEventListener("click", async function () {
       if (pendingUndownloadedArtifact) {
-        var proceed = window.confirm(
-          "A finished build is ready to download. Starting a new build will remove that download link. Continue?",
-        );
+        var proceed = await confirmDiscardUndownloadedBuild();
         if (!proceed) return;
         pendingUndownloadedArtifact = false;
       }
@@ -2313,7 +2703,8 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
         }
       }
       go.disabled = true;
-      showBuildProgress(true);
+      setBuildFormLocked(true);
+      showBuildProgress(true, body);
       startBuildQueuePoll(clientBuildId);
       if (buildProgressPhase) buildProgressPhase.textContent = "Starting Gradle…";
       var progressTimer = startBuildProgressTimers();
@@ -2337,6 +2728,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
           pOk.className = "ok";
           pOk.textContent = j.message || "Build finished.";
           out.appendChild(pOk);
+          appendBuildJobSummary(out, body);
           if (
             j.queue &&
             typeof j.queue.waited_behind === "number" &&
@@ -2358,7 +2750,9 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
         clearInterval(progressTimer);
         stopBuildQueuePoll();
         showBuildProgress(false);
+        setBuildFormLocked(false);
         go.disabled = false;
+        syncSigningUi();
       }
     });
 
@@ -2367,6 +2761,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     });
     populateSigningProfileDropdowns(null);
     refreshSigningProfilesAndLoadActive("signature_1");
+    syncProjectTargetUi();
     refreshProjectTargets().then(function () {
       return loadConfigFromProject();
     });
