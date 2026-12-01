@@ -1,11 +1,21 @@
 # APK Forge changelist
 
+## 1.6.1 — 2026-12-01
+- Project picker: **Google Hosted Private App** (teal) vs **Delegation** (amber), with active badge on the app card
+- Build progress and result panels show project, app name, applicationId, version, and output type
+- Lock Project / app / output fields while a build is running (avoids mid-build project switches)
+- Custom confirm dialog before discarding an undownloaded build (replaces `window.confirm`)
+- Delegation toolchain aligned with Private App: Gradle **9.3.1**, AGP **9.1.1** (built-in Kotlin) — shared wrapper cache
+- Faster Linux Forge builds: keep Gradle daemon; parallel + build cache in both projects
+- Stop tracking `delegation/app/*.jks` (use Forge signing profiles; local keystores gitignored)
+- README and deploy docs use Private App / Delegation naming
+
 ## 1.6.0 — 2026-11-27
-- Project radio: **QA** (existing template) or **Delegation** (AMAPI DelegatedScope tester)
-- In-repo Android project at `delegation/` (copied + Forge `-Papp.*` / `RELEASE_*` signing)
+- Project targets: **QA** template or **Delegation** (AMAPI DelegatedScope tester) — QA display name became Google Hosted Private App in 1.6.1
+- In-repo Android project at `delegation/` (Forge `-Papp.*` / `RELEASE_*` signing)
 - API: `GET /api/project-targets`; `project_target` on config load/save and `POST /api/build`
 - Infers Delegation root as `<ANDROID_PROJECT_ROOT>/delegation` (optional `DELEGATION_PROJECT_ROOT` override)
-- Auto-copy `local.properties` (sdk.dir) from QA root into Delegation when missing
+- Auto-copy `local.properties` (sdk.dir) from Private App root into Delegation when missing
 - Download card: download icon + clearer button-style APK link
 - Strip adaptive launcher XML when density mipmaps exist (managed Play / MDM catalog icon)
 - Delegation: removed `mipmap-anydpi-v26` adaptive icons so store listing can show bitmaps
@@ -13,16 +23,6 @@
 - Security & Network Logs: sample entries when empty; last retrieved display persisted across Back
 - Diagnostics (⋮ menu): observed DelegatedScope grant/revoke history, logging On/Off/Not delegated status
 - DiagnosticsStore: debounce/coalesce duplicate history; Robolectric unit tests
-- Confirm before Start build when a finished APK/AAB is on screen and not yet downloaded
-- Clear undownloaded-build flag when download falls back to navigation
-- Delegation: Gradle **8.11.1** / AGP **8.7.3**, compileSdk/targetSdk **35**, build-tools **35.0.0** (server SDK)
-- Deploy docs: pre-warm `./gradlew` and `./delegation/gradlew` on cold VMs
-- Faster builds: Linux Forge keeps Gradle daemon; QA + Delegation enable parallel + build cache
-- Project picker: card-style **Google Hosted Private App** (teal) vs **Delegation** (amber) with active badge
-- Build progress + result show project, app, version, and output; lock Project/app fields while building
-- Custom confirm dialog before discarding an undownloaded build (replaces `window.confirm`)
-- Delegation Gradle/AGP aligned with Private App (**9.3.1** / **9.1.1**, built-in Kotlin) for shared wrapper cache
-- Stop tracking `delegation/app/*.jks` (use Forge signing profiles; gitignore local keystores)
 
 ## 1.5.1 — 2026-09-23
 - Ten fixed built-in slots: **Signature 1** … **Signature 10** (was five)
