@@ -52,6 +52,19 @@ Linux VM (no Docker):
   cd apk-forge && npm install && cd server && npm run start
   (use systemd + reverse proxy / TLS as you prefer; see deploy/Caddyfile)
 
+Gradle wrappers (cold VM):
+  QA project:        ./gradlew --version          → Gradle 9.3.1
+  Delegation project: ./delegation/gradlew --version → Gradle 8.11.1
+  Run both once after clone/pull so the first UI build does not time out
+  downloading services.gradle.org (they are separate distributions).
+  Server SDK from deploy/oracle-setup.sh installs platforms;android-35 and
+  build-tools;35.0.0 — Delegation compileSdk/targetSdk 35 expects those.
+
+Gradle speed (Linux Forge):
+  Builds omit --no-daemon so the daemon stays warm across Start build clicks.
+  Both projects enable org.gradle.parallel + org.gradle.caching in gradle.properties.
+  Keep ~/.gradle/caches; wiping it forces slow re-downloads.
+
 Built APK/AAB files are copied under apk-forge/server/.artifacts/ using the same
 filenames Gradle writes (e.g. displayName-release-vversionName.apk), served at GET /api/artifacts/<name>.
 

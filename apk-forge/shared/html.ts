@@ -1017,6 +1017,8 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     const buildProgressMeta = document.getElementById("build-progress-meta");
     const buildQueueStatus = document.getElementById("build-queue-status");
     var queuePollId = null;
+    /** True when a download link is on screen and the user has not saved the file yet. */
+    var pendingUndownloadedArtifact = false;
     const applicationIdInput = document.getElementById("application_id");
     const checkPlayStoreLink = document.getElementById("check-play-store");
     const loadConfigBtn = document.getElementById("load-config");
@@ -1194,6 +1196,7 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
 
     function appendDownloadBlock(out, j) {
       if (!j.download_path || typeof j.download_path !== "string") return;
+      pendingUndownloadedArtifact = true;
       var block = document.createElement("div");
       block.className = "download-block";
       var a = document.createElement("a");
@@ -1250,9 +1253,11 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
             tmp.click();
             tmp.remove();
             setTimeout(function () { URL.revokeObjectURL(obj); }, 2000);
+            pendingUndownloadedArtifact = false;
           })
           .catch(function (err) {
             setError(String(err && err.message ? err.message : err));
+            pendingUndownloadedArtifact = false;
             window.location.assign(dlUrl);
           })
           .finally(function () {
@@ -2278,6 +2283,13 @@ export function buildHtmlPage(options?: BuildHtmlPageOptions): string {
     }
 
     go.addEventListener("click", async function () {
+      if (pendingUndownloadedArtifact) {
+        var proceed = window.confirm(
+          "A finished build is ready to download. Starting a new build will remove that download link. Continue?",
+        );
+        if (!proceed) return;
+        pendingUndownloadedArtifact = false;
+      }
       setError("");
       setOk("");
       out.innerHTML = "";

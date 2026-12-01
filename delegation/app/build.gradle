@@ -41,13 +41,15 @@ def sanitizeApkBaseName = { String raw ->
 def apkBaseName = sanitizeApkBaseName(appDisplayName)
 
 android {
-    compileSdkVersion 33
-    buildToolsVersion "32.0.0"
+    namespace 'com.delegation'
+    // Match apk-forge/deploy/oracle-setup.sh: platforms;android-35 + build-tools;35.0.0
+    compileSdk 35
+    buildToolsVersion "35.0.0"
 
     defaultConfig {
         applicationId appApplicationId
-        minSdkVersion 16
-        targetSdkVersion 33
+        minSdk 21
+        targetSdk 35
         versionCode appVersionCode
         versionName appVersionName
 
@@ -77,15 +79,18 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
     }
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
 
-    lintOptions {
+    lint {
         checkReleaseBuilds false
     }
 
@@ -100,37 +105,66 @@ android {
     }
 }
 
-android.applicationVariants.all { variant ->
-    variant.outputs.all { output ->
-        outputFileName = "${apkBaseName}-${variant.buildType.name}-v${appVersionName}.apk"
-    }
-}
-
+/**
+ * APK Forge looks up the newest file under outputs/apk|bundle; keep displayName-based names
+ * for human-friendly downloads (AGP 8 removed outputFileName on variant outputs).
+ */
 afterEvaluate {
     ["Release", "Debug"].each { bt ->
         def buildType = bt.toLowerCase()
-        def taskName = "bundle${bt}"
-        if (!tasks.findByName(taskName)) {
-            return
+        def desiredApk = "${apkBaseName}-${buildType}-v${appVersionName}.apk"
+        def desiredAab = "${apkBaseName}-${buildType}-v${appVersionName}.aab"
+
+        def assembleName = "assemble${bt}"
+        if (tasks.findByName(assembleName)) {
+            tasks.named(assembleName).configure {
+                doLast {
+                    def dir = file("${buildDir}/outputs/apk/${buildType}")
+                    if (!dir.isDirectory()) {
+                        return
+                    }
+                    def desired = new File(dir, desiredApk)
+                    def candidates = dir.listFiles()?.findAll {
+                        it.isFile() && it.name.toLowerCase().endsWith(".apk")
+                    } ?: []
+                    def src = candidates.max { it.lastModified() }
+                    if (src == null || src.name == desired.name) {
+                        return
+                    }
+                    if (desired.exists()) {
+                        desired.delete()
+                    }
+                    if (!src.renameTo(desired)) {
+                        desired.bytes = src.bytes
+                        src.delete()
+                    }
+                }
+            }
         }
-        tasks.named(taskName).configure {
-            doLast {
-                def dir = file("${buildDir}/outputs/bundle/${buildType}")
-                if (!dir.isDirectory()) {
-                    return
-                }
-                def desired = new File(dir, "${apkBaseName}-${buildType}-v${appVersionName}.aab")
-                def candidates = dir.listFiles()?.findAll { it.isFile() && it.name.toLowerCase().endsWith(".aab") } ?: []
-                def src = candidates.max { it.lastModified() }
-                if (src == null || src.name == desired.name) {
-                    return
-                }
-                if (desired.exists()) {
-                    desired.delete()
-                }
-                if (!src.renameTo(desired)) {
-                    desired.bytes = src.bytes
-                    src.delete()
+
+        def bundleName = "bundle${bt}"
+        if (tasks.findByName(bundleName)) {
+            tasks.named(bundleName).configure {
+                doLast {
+                    def dir = file("${buildDir}/outputs/bundle/${buildType}")
+                    if (!dir.isDirectory()) {
+                        return
+                    }
+                    def desired = new File(dir, desiredAab)
+                    def candidates = dir.listFiles()?.findAll {
+                        it.isFile() && it.name.toLowerCase().endsWith(".aab")
+                    } ?: []
+                    def src = candidates.max { it.lastModified() }
+                    if (src == null || src.name == desired.name) {
+                        return
+                    }
+                    if (desired.exists()) {
+                        desired.delete()
+                    }
+                    if (!src.renameTo(desired)) {
+                        desired.bytes = src.bytes
+                        src.delete()
+                    }
                 }
             }
         }
@@ -139,14 +173,14 @@ afterEvaluate {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.6.0'
+    implementation 'com.google.android.material:material:1.11.0'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'androidx.test:core:1.5.0'
-    testImplementation 'org.robolectric:robolectric:4.10.3'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    implementation 'androidx.recyclerview:recyclerview:1.3.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
 }

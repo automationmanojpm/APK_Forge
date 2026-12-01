@@ -13,6 +13,11 @@
 - Security & Network Logs: sample entries when empty; last retrieved display persisted across Back
 - Diagnostics (⋮ menu): observed DelegatedScope grant/revoke history, logging On/Off/Not delegated status
 - DiagnosticsStore: debounce/coalesce duplicate history; Robolectric unit tests
+- Confirm before Start build when a finished APK/AAB is on screen and not yet downloaded
+- Clear undownloaded-build flag when download falls back to navigation
+- Delegation: Gradle **8.11.1** / AGP **8.7.3**, compileSdk/targetSdk **35**, build-tools **35.0.0** (server SDK)
+- Deploy docs: pre-warm `./gradlew` and `./delegation/gradlew` on cold VMs
+- Faster builds: Linux Forge keeps Gradle daemon; QA + Delegation enable parallel + build cache
 
 ## 1.5.1 — 2026-09-23
 - Ten fixed built-in slots: **Signature 1** … **Signature 10** (was five)

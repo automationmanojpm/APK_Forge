@@ -17,11 +17,30 @@ Edit via APK Forge UI or `gradle.properties`:
 
 Release builds pick up `RELEASE_*` from APK Forge signing profiles (same as the QA app).
 
+## Toolchain
+
+| Piece | Version |
+|-------|---------|
+| Gradle wrapper | **8.11.1** (QA app uses **9.3.1** — separate download) |
+| Android Gradle Plugin | **8.7.3** |
+| compileSdk / targetSdk | **35** |
+| build-tools | **35.0.0** (matches `apk-forge/deploy/oracle-setup.sh`) |
+
+On a **new server**, pre-warm the wrapper once so the first Forge build does not hang on a cold Gradle download:
+
+```bash
+cd ~/APK_Forge/delegation
+./gradlew --version
+```
+
 ## Local build
 
 ```bash
 # Windows
 .\gradlew.bat :app:assembleDebug
+
+# Linux / macOS
+./gradlew :app:assembleDebug
 ```
 
 Use the same `applicationId` in your AMAPI policy `applications[].delegatedScopes`.

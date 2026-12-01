@@ -311,7 +311,11 @@ function runGradle(
     props.push(`-Papp.apk_forge_endpoint=${endpoint}`);
   }
   const isWin = process.platform === "win32";
-  const gradleArgs = [task, "--no-daemon", "--console=plain", ...props];
+  // Linux VM (systemd): keep the Gradle daemon warm across Forge builds.
+  // Windows: --no-daemon avoids leftover daemon processes after short-lived Node runs.
+  const gradleArgs = isWin
+    ? [task, "--no-daemon", "--console=plain", ...props]
+    : [task, "--console=plain", ...props];
 
   const { file, argv, options } = isWin
     ? (() => {
